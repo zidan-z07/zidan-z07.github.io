@@ -98,11 +98,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #000000;
-    --surface: #0f1b1d;
-    --surface-2: #142427;
+    --surface: #141414;
+    --surface-2: #1c1c1c;
     --ink: #e3ebe9;
     --muted: #8fa4a5;
-    --line: #1f3235;
+    --line: #2a2a2a;
     --accent: #ff8a4c;
     --accent-2: #63d1c8;
     --on-accent: #1a0c04;
@@ -114,11 +114,11 @@
 
 :root[data-theme="dark"] {
   --bg: #000000;
-  --surface: #0f1b1d;
-  --surface-2: #142427;
+  --surface: #141414;
+  --surface-2: #1c1c1c;
   --ink: #e3ebe9;
   --muted: #8fa4a5;
-  --line: #1f3235;
+  --line: #2a2a2a;
   --accent: #ff8a4c;
   --accent-2: #63d1c8;
   --on-accent: #1a0c04;
@@ -286,7 +286,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h));
     display: flex; align-items: flex-end; overflow: hidden; isolation: isolate;
     /* The text sits on the video, so it keeps the dark palette in both themes. */
-    --ink: #e3ebe9; --muted: #c6d2d1; --line: rgba(227, 235, 233, .3); --surface: #0f1b1d;
+    --ink: #e3ebe9; --muted: #c6d2d1; --line: rgba(227, 235, 233, .3); --surface: #141414;
     --accent: #ff8a4c; --accent-2: #63d1c8; --on-accent: #1a0c04; --name-fill: #081011;
     color: var(--ink);
   }
@@ -668,7 +668,7 @@ button.job__media:focus-visible { outline: 2px solid var(--accent); outline-offs
 .promo:hover .promo__btn { background: var(--accent); color: var(--on-accent); }
 .promo:hover .promo__btn svg { transform: translateX(3px); }
 .promo__art { position: relative; align-self: stretch; min-height: 320px; margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0; }
-.promo__img { position: absolute; display: block; border-radius: 22px; border: 6px solid #0b1516; object-fit: cover; box-shadow: 0 30px 60px -22px rgba(0, 0, 0, .65); transition: transform .6s var(--ease); }
+.promo__img { position: absolute; display: block; border-radius: 22px; border: 6px solid #111111; object-fit: cover; box-shadow: 0 30px 60px -22px rgba(0, 0, 0, .65); transition: transform .6s var(--ease); }
 .promo__img--a { width: 62%; height: auto; aspect-ratio: 640 / 753; left: 2%; top: 24%; transform: rotate(-6deg); }
 .promo__img--b { width: 58%; height: auto; aspect-ratio: 1; right: -6%; top: 44%; transform: rotate(5deg); }
 .promo:hover .promo__img--a { transform: rotate(-8deg) translateY(-8px); }
@@ -722,7 +722,7 @@ a.beyond-row:hover .beyond-row__go { color: var(--accent); transform: translate(
 .beyond-row--clip:hover { background: var(--surface-2); }
 .beyond-clip {
   position: relative; display: block; width: 126px; aspect-ratio: 3 / 4; padding: 0; margin: 2px 0; overflow: hidden; cursor: pointer;
-  border-radius: 12px; border: 1px solid var(--line); background: #0b1516; font: inherit; color: #fff;
+  border-radius: 12px; border: 1px solid var(--line); background: #111111; font: inherit; color: #fff;
   transition: transform .35s var(--ease), border-color .25s, box-shadow .35s var(--ease);
 }
 .beyond-clip__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; pointer-events: none; }
