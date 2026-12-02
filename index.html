@@ -278,6 +278,23 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero__inner { padding-block: 28px clamp(40px, 8vh, 72px); display: grid; gap: 20px; justify-items: start; }
 .no-scrub .hero__media { position: relative; top: auto; }
 
+/* Phones and short windows: the photo sits behind the intro text and fades into black under it. */
+@media not all and (min-width: 861px) and (min-height: 620px) {
+  .hero__stage {
+    isolation: isolate; overflow: hidden; background: #000;
+    --ink: #e3ebe9; --muted: #c6d2d1; --line: rgba(227, 235, 233, .3); --surface: #141414;
+    --accent: #ff8a4c; --accent-2: #63d1c8; --on-accent: #1a0c04; --name-fill: #081011;
+    color: var(--ink);
+  }
+  .no-scrub .hero__media { position: absolute; inset: 0 0 auto; z-index: -1; height: min(100%, 88svh); aspect-ratio: auto; max-height: none; background: #000; }
+  .hero__video { object-position: 50% 70%; }
+  .hero__media::after {
+    inset: 0; height: auto;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, .25) 0%, rgba(0, 0, 0, .55) 35%, rgba(0, 0, 0, .85) 70%, #000 100%);
+  }
+  .hero__inner { padding-top: 30svh; }
+}
+
 /* Larger screens: the video fills the screen and stays put while the scroll plays it. */
 @media (min-width: 861px) and (min-height: 620px) {
   .hero { height: 240vh; }
