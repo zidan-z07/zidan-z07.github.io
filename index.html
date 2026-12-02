@@ -486,7 +486,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .timeline__fill {
   position: absolute; inset: 0; transform-origin: 50% 0; transform: scaleY(1);
-  background: color-mix(in srgb, var(--accent-2) 70%, var(--line));
+  background: color-mix(in srgb, #f2b84b 80%, var(--line));
 }
 .timeline { display: grid; gap: 0; min-width: 0; }
 .job {
@@ -508,7 +508,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   position: absolute; left: calc(var(--dcol) + var(--gap) / 2 - 4.5px); top: 40px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--line); transition: background-color .4s;
 }
-.job.lit .job__dot { background: var(--accent-2); }
+.job.lit .job__dot { background: #f2b84b; }
 @media (prefers-reduced-motion: reduce) { .job > *, .job::before, .job__dot { transition: none; } }
 .job__date { display: grid; gap: 4px; padding-top: 6px; font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); line-height: 1.6; transition: color .45s var(--ease), opacity .5s var(--ease); }
 .job.is-active .job__date { color: var(--ink); }
