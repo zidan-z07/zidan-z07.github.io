@@ -68,6 +68,7 @@
   --line: #cdd7d4;
   --accent: #ad3d0b;
   --accent-2: #0d6e69;
+  --gold: #8a5c00;
   --on-accent: #ffffff;
   --rim: #ffffff;
   --shadow: 0 1px 0 rgba(17, 27, 28, .04), 0 22px 44px -28px rgba(17, 27, 28, .45);
@@ -105,6 +106,7 @@
     --line: #2a2a2a;
     --accent: #ff8a4c;
     --accent-2: #63d1c8;
+    --gold: #f2b84b;
     --on-accent: #1a0c04;
     --rim: #d6f3ef;
     --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 24px 48px -26px rgba(0, 0, 0, .85);
@@ -121,6 +123,7 @@
   --line: #2a2a2a;
   --accent: #ff8a4c;
   --accent-2: #63d1c8;
+  --gold: #f2b84b;
   --on-accent: #1a0c04;
   --rim: #d6f3ef;
   --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 24px 48px -26px rgba(0, 0, 0, .85);
@@ -567,6 +570,12 @@ button.job__media:focus-visible { outline: 2px solid var(--accent); outline-offs
   font-family: var(--font-mono); font-size: var(--label); padding: 4px 10px; border-radius: 99px;
   background: var(--surface-2); color: var(--ink); white-space: nowrap;
 }
+/* Experience skills: gold, with a small + in front */
+.job .chip, .sheet .chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: color-mix(in srgb, var(--gold) 10%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--gold);
+}
+.job .chip::before, .sheet .chip::before { content: "+"; content: "+" / ""; font-weight: 700; opacity: .85; }
 
 /* ---------- On campus (inside Experience) ---------- */
 .subhead { font-family: var(--font-display); font-weight: 600; font-size: var(--step-1); letter-spacing: -.015em; margin-bottom: 14px; }
