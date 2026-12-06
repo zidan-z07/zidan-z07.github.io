@@ -1336,7 +1336,7 @@ window.PROFILE = {
         "Lead the Sunday team of three other volunteers."
       ],
       tags: ["Leadership", "Volunteer"],
-      image: { src: "images/hospital-volunteer.jpg", alt: "Zidan in a green Halton Healthcare Youth Volunteer vest at the hospital", pos: "50% 52%" }
+      image: { src: "images/hospital-volunteer.jpg", alt: "Zidan in a green Halton Healthcare Youth Volunteer vest at the hospital", pos: "50% 100%", aspect: "1 / 1" }
     },
     {
       role: "Lifeguard Instructor",
@@ -1634,8 +1634,9 @@ window.PROFILE = {
     const one = (pic, label) => {
       const img = h('img', { src: safeUrl(pic.src), alt: pic.alt || '', loading: 'lazy', decoding: 'async' });
       if (pic.pos) img.style.objectPosition = pic.pos;
-      if (!sheetData) return h('figure', { class: 'job__media' }, img);
-      const btn = h('button', { class: 'job__media', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': label }, img);
+      const shape = (el) => { if (pic.aspect) el.style.aspectRatio = pic.aspect; return el; };   // optional frame shape, e.g. "1 / 1"
+      if (!sheetData) return shape(h('figure', { class: 'job__media' }, img));
+      const btn = shape(h('button', { class: 'job__media', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': label }, img));
       btn.addEventListener('click', () => openSheet(sheetData()));
       return btn;
     };
