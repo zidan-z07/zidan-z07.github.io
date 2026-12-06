@@ -640,7 +640,7 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .dash { display: none; }
 @media (min-width: 861px) and (min-height: 620px) {
   .timeline-wrap { display: none; }
-  .dash { display: block; position: relative; height: calc(var(--n) * 70vh + 30vh); margin-bottom: 56px; --nav-h: 65px; }
+  .dash { display: block; position: relative; height: calc(var(--n) * 50vh + 50vh); margin-bottom: 56px; --nav-h: 65px; }
   .dash__stick {
     position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h));
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .75fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 3.5vw, 48px);
@@ -2147,10 +2147,7 @@ window.PROFILE = {
         (e.details || pressLink(e.press, 'job__press')) ? h('div', { class: 'dash__actions' }, e.details ? sheetButton('More details', sheetData) : null, pressLink(e.press, 'job__press')) : null
       );
       const btn = h('button', { type: 'button', text: e.short || e.company, 'aria-label': `${e.role}, ${e.company}` });
-      btn.addEventListener('click', () => {
-        const span = root.offsetHeight - stick.offsetHeight, top = root.getBoundingClientRect().top + scrollY - 65;
-        scrollTo({ top: top + span * (n > 1 ? i / (n - 1) : 0) + 2, behavior: reduceMotion ? 'auto' : 'smooth' });
-      });
+      btn.addEventListener('click', () => goTo(i));
       const li = h('li', {}, btn);
       photo.append(shot); panel.append(info); ol.append(li);
       shots.push(shot); infos.push(info); lis.push(li); frames.push(b ? frame : null);
@@ -2177,6 +2174,25 @@ window.PROFILE = {
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); paint();
+    // One wheel scroll = one role. Inside the pinned stretch, a scroll gesture jumps to the next or previous role;
+    // past the first or last role the page scrolls on as normal.
+    function goTo(i) {
+      const span = root.offsetHeight - stick.offsetHeight, top = root.getBoundingClientRect().top + scrollY - 65;
+      scrollTo({ top: Math.round(top + span * (n > 1 ? i / (n - 1) : 0)) + 1, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    let lockUntil = 0;
+    addEventListener('wheel', (ev) => {
+      if (!root.offsetHeight || ev.ctrlKey || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
+      const r = root.getBoundingClientRect(), span = root.offsetHeight - stick.offsetHeight;
+      const pos = 65 - r.top; if (pos < -2 || pos > span + 2) return;      // not pinned
+      const now = performance.now();
+      if (now < lockUntil) { ev.preventDefault(); lockUntil = Math.max(lockUntil, now + 160); return; }   // swallow the rest of this gesture
+      if (Math.abs(ev.deltaY) < 2) return;
+      const p = Math.min(1, Math.max(0, pos / span)) * (n - 1), dir = ev.deltaY > 0 ? 1 : -1;
+      const target = dir > 0 ? Math.floor(p + .02) + 1 : Math.ceil(p - .02) - 1;
+      if (target < 0 || target > n - 1) return;                            // leave the section
+      ev.preventDefault(); lockUntil = now + 650; goTo(target);
+    }, { passive: false });
   }
 
   function pressLink(press, cls) {
