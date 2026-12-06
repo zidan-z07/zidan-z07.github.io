@@ -676,12 +676,10 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 }
 @media (min-width: 861px) and (min-height: 620px) and (prefers-reduced-motion: reduce) { .dash__shot, .dash__info { transition: none; transform: none; } }
 
-/* Toolkit: groups slide sideways as you scroll down; inside each, the skills float and bounce off each other. */
+/* Toolkit: the groups stack as you scroll down, each card sliding up over the last; inside each, the skills float and bounce off each other. */
 .tk { grid-column: 1 / -1; position: relative; --nav-h: 65px; }
-.tk__stick { display: grid; grid-template-columns: minmax(0, 1fr); }
-.tk__view { overflow: hidden; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-.tk__track { display: flex; gap: 24px; will-change: transform; }
-.tk__panel { flex: none; width: 82%; display: grid; gap: 18px; align-content: start; }
+.tk__track { display: grid; gap: 28px; }
+.tk__panel { display: grid; gap: 18px; align-content: start; background: var(--bg); }
 .tk__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .tk__title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 4vw, 3.4rem); letter-spacing: -.03em; line-height: 1; color: var(--ink); }
 .tk__count { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
@@ -708,17 +706,14 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .tk__chip:active { cursor: grabbing; }
 .tk__arena.is-static { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; padding: 24px; }
 .tk__arena.is-static .tk__chip { position: static; }
-.tk__hint { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 12px; }
+.tk__hint { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+.tk__hint:empty { display: none; }
 @media (min-width: 861px) and (min-height: 620px) {
-  .tk { height: calc(100vh - var(--nav-h) + (var(--n) - 1) * 55vh); height: calc(100svh - var(--nav-h) + (var(--n) - 1) * 55svh); }
-  .tk__stick { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); display: grid; align-content: center; }
+  .tk__panel { position: sticky; top: calc(var(--nav-h) + 16px + var(--i) * 14px); padding-top: 18px; border-top: 1px solid var(--line); box-shadow: 0 -24px 32px -16px rgba(0, 0, 0, .55); }
+  .tk__arena { height: clamp(260px, 46svh, 440px); }
 }
 @media (max-width: 860px), (max-height: 619px) {
-  .tk__view { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
-  .tk__view::-webkit-scrollbar { display: none; }
-  .tk__track { transform: none !important; }
-  .tk__panel { width: 86%; scroll-snap-align: start; }
-  .tk__arena { height: 340px; }
+  .tk__arena { height: 300px; }
 }
 
 /* ---------- Projects ---------- */
@@ -848,6 +843,79 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .cert-groups { display: grid; gap: 18px; margin-top: 4px; }
 .cert-group__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; font-weight: 600; font-size: 1rem; color: var(--ink); }
 .cert-group__issuer { font-weight: 500; font-size: .875rem; color: var(--muted); }
+/* Certifications: a Hall of Fame. Each certification is a gold trophy on a lit shelf with an engraved plaque; the spotlights come on one by one when the hall scrolls into view. The hall stays dark in light mode too, like a display case. */
+.hof {
+  position: relative; isolation: isolate; overflow: hidden; margin-top: 6px; border-radius: 26px; color: #efe7d6;
+  padding: clamp(28px, 4vw, 52px) clamp(14px, 3vw, 40px) clamp(22px, 3vw, 36px);
+  border: 1px solid #2c2418; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  background:
+    radial-gradient(110% 55% at 50% -12%, rgba(242, 184, 75, .14), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 120px),
+    linear-gradient(#17120c, #0b0907 72%, #070605);
+}
+.hof__marquee { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.hof__title {
+  margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5.4vw, 3.8rem); letter-spacing: -.02em; line-height: 1;
+  background: linear-gradient(180deg, #fff3c4 0%, #f2c14e 48%, #a8730f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .7));
+}
+.hof__rule { width: min(260px, 60%); height: 1px; background: linear-gradient(90deg, transparent, #c9952d, transparent); }
+.hof__note { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .1em; text-transform: uppercase; color: #a89a80; }
+.hof__wings { display: flex; flex-wrap: wrap; column-gap: clamp(20px, 3vw, 36px); }   /* small shelves share a row on wide screens */
+.hof__wing { flex: var(--k, 1) 1 calc(var(--k, 1) * 164px); min-width: 0; display: grid; align-content: start; gap: 4px; margin-top: clamp(22px, 3vw, 34px); }
+.hof__sign {
+  justify-self: start; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; padding: 7px 14px; border-radius: 8px;
+  font-family: var(--font-mono); font-size: var(--label); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #2a1d05;
+  background: linear-gradient(180deg, #f6d27a, #c9952d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 14px -8px #000;
+}
+.hof__sign-by { font-weight: 500; opacity: .75; }
+.hof__shelf { position: relative; list-style: none; margin: 0; padding: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 0 12px; }
+.hof__shelf::after {
+  content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 14px; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(#3d2e19, #1f170c); box-shadow: inset 0 1px 0 rgba(255, 220, 150, .2), 0 14px 20px -10px #000;
+}
+.hof__item { display: flex; }
+.hof__trophy {
+  position: relative; isolation: isolate; flex: 1; display: grid; grid-template-rows: auto 1fr; justify-items: center; gap: 14px; padding: 40px 6px 14px;
+  background: none; border: 0; border-radius: 14px; color: inherit; font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+}
+.hof__trophy:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+.hof__light {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .1;
+  background:
+    conic-gradient(at 50% -8%, transparent 0 162deg, rgba(255, 226, 160, .13) 171deg, rgba(255, 236, 190, .2) 180deg, rgba(255, 226, 160, .13) 189deg, transparent 198deg);
+  transition: opacity .8s var(--ease) calc(var(--d, 0) * 120ms + 150ms), filter .3s var(--ease);
+}
+.hof__art { position: relative; display: block; line-height: 0; }
+.hof__art::after {   /* pool of light where the trophy stands */
+  content: ""; position: absolute; z-index: -1; left: -40%; right: -40%; bottom: -10px; height: 26px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 214, 130, .4), transparent); opacity: 0;
+  transition: opacity .8s var(--ease) calc(var(--d, 0) * 120ms + 150ms);
+}
+.hof.is-lit .hof__art::after { opacity: 1; }
+.hof__art svg {
+  display: block; width: clamp(62px, 8vw, 88px); height: auto; overflow: visible;
+  filter: brightness(.45) saturate(.5) drop-shadow(0 10px 10px rgba(0, 0, 0, .6));
+  transition: filter .8s var(--ease) calc(var(--d, 0) * 120ms + 150ms), transform .35s var(--ease);
+}
+.hof.is-lit .hof__light { opacity: 1; }
+.hof.is-lit .hof__art svg { filter: brightness(1) saturate(1) drop-shadow(0 10px 12px rgba(0, 0, 0, .65)) drop-shadow(0 0 16px rgba(242, 184, 75, .2)); }
+.hof__trophy:hover .hof__light, .hof__trophy:focus-visible .hof__light { filter: brightness(1.6); transition-delay: 0s; }
+.hof__trophy:hover .hof__art svg, .hof__trophy:focus-visible .hof__art svg { transform: translateY(-6px) rotate(-3deg); transition-delay: 0s; }
+.hof__plaque {
+  display: grid; align-content: center; gap: 4px; width: 100%; max-width: 200px; padding: 8px 10px; border-radius: 6px;
+  background: linear-gradient(180deg, #2a2116, #191309); border: 1px solid #4a3a22; box-shadow: inset 0 1px 0 rgba(255, 220, 150, .12);
+}
+.hof__name { font-weight: 600; font-size: .875rem; line-height: 1.25; color: #f3e6c8; }
+.hof__by { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase; color: #a89a80; }
+.hof__trophy:hover .hof__plaque { border-color: #8a6a32; }
+.hof .m { fill: url(#hof-gold); }
+.hof .m-line { fill: none; stroke: url(#hof-gold); stroke-width: 4; stroke-linecap: round; }
+.hof .m-in { fill: #fff1c0; }
+.hof .b { fill: url(#hof-base); }
+.hof .rib-a { fill: #2f9e95; } .hof .rib-b { fill: #227a73; }
+@media (prefers-reduced-motion: reduce) { .hof__light, .hof__art svg { transition: none; } .hof__trophy:hover .hof__art svg { transform: none; } }
+
 .badge--link {
   color: var(--ink); text-decoration: none; cursor: pointer; font-family: inherit; line-height: inherit; text-align: left;
   transition: border-color .2s var(--ease), background-color .2s var(--ease);
@@ -1556,14 +1624,14 @@ window.PROFILE = {
   },
 
   certifications: [                                // grouped; every one opens a preview in the side panel
-    { group: "First Aid & Safety", issuer: "Lifesaving Society", items: [
+    { group: "First Aid & Safety", issuer: "Lifesaving Society", trophy: "cup", items: [
       { name: "Standard First Aid with CPR-C", proof: "lifesaving" },
       { name: "National Lifeguard", proof: "lifesaving" },
       { name: "Emergency First Aid Instructor", proof: "lifesaving" },
       { name: "Lifesaving Instructor", proof: "lifesaving" },
       { name: "Swim Instructor", proof: "lifesaving" }
     ] },
-    { group: "AI", issuer: "Anthropic", items: [
+    { group: "AI", issuer: "Anthropic", trophy: "star", items: [
       { name: "AI Fluency: Framework & Foundations", proof: {
         lead: { src: "images/cert-ai-fluency.jpg", alt: "Anthropic certificate of completion for AI Fluency: Framework & Foundations, presented to Zidan Zuberi", fit: "contain" },
         intro: "Certificate of completion from Anthropic, June 14, 2026.",
@@ -1575,7 +1643,7 @@ window.PROFILE = {
         link: { heading: "Check it yourself", label: "Official credential page", url: "https://verify.skilljar.com/c/oierwxszs6zq" }
       } }
     ] },
-    { group: "Mental Health & Support", items: [
+    { group: "Mental Health & Support", trophy: "medal", items: [
       { name: "The Be There Certificate", issuer: "Born This Way Foundation", proof: {
         lead: { src: "images/be-there-certificate.jpg", alt: "Be There Certificate of completion presented to Zidan Zuberi, dated 07/29/2026", fit: "contain" },
         intro: "Online mental health training from Jack.org and Born This Way Foundation on Be There's 5 Golden Rules: how to recognize when someone may be struggling and help them get the support they need. Completed July 29, 2026."
@@ -1931,26 +1999,54 @@ window.PROFILE = {
     const certs = $('#cert-wrap');
     buildToolkit(list(P.skills));
 
+    // Certifications: Hall of Fame. One shelf per group, one trophy per certification; each opens its proof in the side panel.
     const cl = $('#cert-list');
-    const badge = (c, issuer) => {
-      const who = c.issuer || '';
-      const text = [c.name, who].filter(Boolean).join(', ');
+    const SHAPES = {
+      cup: '<path class="m" d="M22 10h36v18c0 14-8 24-18 24S22 42 22 28z"/><path class="m-line" d="M22 16h-8c0 11 5 17 10 18M58 16h8c0 11-5 17-10 18"/><path class="m" d="M36 52h8l2 12H34z"/>',
+      star: '<path class="m" d="M40 4l6.6 13.4 14.8 2.2-10.7 10.4 2.5 14.7L40 37.8l-13.2 6.9 2.5-14.7-10.7-10.4 14.8-2.2z"/><path class="m" d="M36 44h8l3 20H33z"/>',
+      medal: '<path class="rib-a" d="M26 2h11l11 28H37z"/><path class="rib-b" d="M54 2H43L32 30h11z"/><circle class="m" cx="40" cy="44" r="18"/><circle class="m-line" cx="40" cy="44" r="12" style="stroke-width:2"/><path class="m-in" d="M40 36.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.4-4.6 2.4.9-5.2-3.8-3.7 5.2-.8z"/><path class="m" d="M37 62h6v2h-6z"/>'
+    };
+    const BASE = '<rect class="m" x="27" y="64" width="26" height="5" rx="1"/><rect class="b" x="21" y="69" width="38" height="13" rx="2"/>';
+    const art = (shape) => { const s = h('span', { class: 'hof__art', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 80 84">${SHAPES[shape] || SHAPES.cup}${BASE}</svg>`; return s; };
+    let d = 0;
+    const trophy = (c, g) => {
+      const by = c.issuer || g.issuer || '';   // the shelf sign already names the group's issuer, so the plaque only shows its own
       const url = safeUrl(c.url);
       const proof = typeof c.proof === 'string' ? (P.proofs || {})[c.proof] : c.proof;
+      const kids = [h('span', { class: 'hof__light', 'aria-hidden': 'true' }), art(g.trophy),
+        h('span', { class: 'hof__plaque' }, h('span', { class: 'hof__name', text: c.name }), c.issuer ? h('span', { class: 'hof__by', text: c.issuer }) : null)];
+      let el;
       if (proof) {
-        const btn = h('button', { class: 'badge badge--cert badge--link', type: 'button', 'aria-haspopup': 'dialog' }, text, icon('panel'));
-        btn.addEventListener('click', () => openSheet({ eyebrow: 'Certification', title: c.name, sub: c.issuer || issuer, ...proof }));
-        return h('li', null, btn);
-      }
-      if (url) return h('li', null, h('a', { class: 'badge badge--cert badge--link', ...external(url), 'aria-label': `${text} (view credential)` }, text, icon('arrow')));
-      return h('li', { class: 'badge badge--cert' }, text);
+        el = h('button', { class: 'hof__trophy', type: 'button', 'aria-haspopup': 'dialog' }, ...kids);
+        el.addEventListener('click', () => openSheet({ eyebrow: 'Certification', title: c.name, sub: by, ...proof }));
+      } else if (url) el = h('a', { class: 'hof__trophy', ...external(url), 'aria-label': `${c.name} (view credential)` }, ...kids);
+      else el = h('div', { class: 'hof__trophy' }, ...kids);
+      const li = h('li', { class: 'hof__item' }, el); li.style.setProperty('--d', d++); return li;
     };
-    list(P.certifications).forEach((g) => {
-      cl.append(h('div', { class: 'cert-group' },
-        h('h4', { class: 'cert-group__title' }, g.group, g.issuer ? h('span', { class: 'cert-group__issuer', text: g.issuer }) : null),
-        h('ul', { class: 'badges' }, list(g.items).map((c) => badge(c, g.issuer)))
-      ));
-    });
+    const total = list(P.certifications).reduce((k, g) => k + list(g.items).length, 0);
+    const defs = h('span', { 'aria-hidden': 'true' });
+    defs.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>'
+      + '<linearGradient id="hof-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4f0a"/><stop offset=".28" stop-color="#e9b84a"/><stop offset=".48" stop-color="#fff4c8"/><stop offset=".7" stop-color="#e0a93a"/><stop offset="1" stop-color="#6e4608"/></linearGradient>'
+      + '<linearGradient id="hof-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3632"/><stop offset="1" stop-color="#121110"/></linearGradient>'
+      + '</defs></svg>';
+    const hall = h('div', { class: 'hof' }, defs,
+      h('div', { class: 'hof__marquee' },
+        h('p', { class: 'hof__title', text: 'Hall of Fame' }), h('span', { class: 'hof__rule', 'aria-hidden': 'true' }),
+        h('span', { class: 'hof__note', text: `${total} on display. Pick a trophy to see the proof.` })),
+      h('div', { class: 'hof__wings' }, list(P.certifications).map((g) => {
+        const wing = h('section', { class: 'hof__wing', 'aria-label': g.group },
+          h('h4', { class: 'hof__sign' }, h('span', { text: g.group }), g.issuer ? h('span', { class: 'hof__sign-by', text: g.issuer }) : null),
+          h('ul', { class: 'hof__shelf' }, list(g.items).map((c) => trophy(c, g))));
+        wing.style.setProperty('--k', Math.max(1, list(g.items).length));
+        return wing;
+      })));
+    cl.append(hall);
+    // lights come on one by one the first time the hall is on screen
+    if (reduceMotion || !('IntersectionObserver' in window)) hall.classList.add('is-lit');
+    else {
+      const lit = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { hall.classList.add('is-lit'); lit.disconnect(); } }, { threshold: 0.2 });
+      lit.observe(hall);
+    }
     certs.hidden = !list(P.certifications).length;
   }
 
@@ -2249,13 +2345,12 @@ window.PROFILE = {
     }, { passive: true });
   }
 
-  // Toolkit: one panel per skill group. Desktop: the row slides sideways while you scroll down.
-  // Phones: swipe sideways. In each panel the skills drift, bounce off the walls and each other, and dodge the pointer.
+  // Toolkit: one panel per skill group, stacked top to bottom. On big screens each card sticks under the nav
+  // and the next one slides up over it as you scroll down. In each panel the skills drift, bounce off the walls and each other, and dodge the pointer.
   function buildToolkit(groups) {
     const root = $('#tk'); if (!root || !groups.length) return;
     const n = groups.length, pad = (k) => String(k).padStart(2, '0');
     const tones = { teal: 'var(--accent-2)', gold: 'var(--gold)', orange: 'var(--accent)', ink: 'var(--muted)' };
-    root.style.setProperty('--n', n);
     const track = h('div', { class: 'tk__track' }), worlds = [];
     groups.forEach((g, gi) => {
       const arena = h('div', { class: 'tk__arena', role: 'list', 'aria-label': g.group });
@@ -2265,37 +2360,13 @@ window.PROFILE = {
         h('div', { class: 'tk__head' }, h('h3', { class: 'tk__title', text: g.group }), h('span', { class: 'tk__count', text: `${pad(gi + 1)} / ${pad(n)}` })),
         arena);
       panel.style.setProperty('--c', tones[g.tone] || 'var(--accent-2)');
+      panel.style.setProperty('--i', gi);
       track.append(panel);
       worlds.push({ arena, chips, bodies: [], live: false, ptr: null });
     });
-    // the hint sits inside the sticky part so it never scrolls across the panels
-    const view = h('div', { class: 'tk__view' }, track);
-    const stick = h('div', { class: 'tk__stick' }, view, h('p', { class: 'tk__hint', text: reduceMotion ? '' : 'Drag the skills around' }));
-    root.append(stick);
+    root.append(h('p', { class: 'tk__hint', text: reduceMotion ? '' : 'Drag the skills around' }), track);
     if (reduceMotion) { worlds.forEach((w) => w.arena.classList.add('is-static')); }
 
-    // sideways slide driven by vertical scroll (desktop): each panel rests lined up with the page edge, then glides to the next
-    const pinned = () => matchMedia('(min-width: 861px) and (min-height: 620px)').matches;
-    const panels = [...track.children];
-    let raf = 0;
-    const slide = () => {
-      raf = 0;
-      if (!pinned()) { track.style.transform = ''; return; }
-      const span = Math.max(1, root.offsetHeight - stick.offsetHeight);
-      const p = Math.min(1, Math.max(0, (65 - root.getBoundingClientRect().top) / span));
-      const padL = parseFloat(getComputedStyle(view).paddingLeft) || 0;
-      const max = Math.max(0, track.scrollWidth - (view.clientWidth - padL * 2));
-      let x = 0;
-      if (n > 1) {
-        const stops = panels.map((el) => Math.min(max, el.offsetLeft - panels[0].offsetLeft));
-        const t = p * (n - 1), i = Math.min(n - 2, Math.floor(t)), hold = 0.18;
-        let e = Math.min(1, Math.max(0, (t - i - hold) / (1 - hold * 2))); e = e * e * (3 - 2 * e);
-        x = stops[i] + (stops[i + 1] - stops[i]) * e;
-      }
-      track.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
-    };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(slide); };
-    addEventListener('scroll', ask, { passive: true }); addEventListener('scrollend', ask); addEventListener('resize', ask); slide();
     if (reduceMotion) return;
 
     // physics. M keeps chips off the walls so the rounded corners never clip them.
