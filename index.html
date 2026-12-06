@@ -638,7 +638,7 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 
 /* Experience on desktop: photo | rolling list of jobs | details. Phones and short screens keep the timeline. */
 .dash { display: none; }
-@media (min-width: 861px) and (min-height: 620px) {
+@media (min-width: 861px) and (min-height: 500px) {
   .timeline-wrap { display: none; }
   .dash { display: block; position: relative; height: calc(100vh - 65px + (var(--n) - 1) * 120px); height: calc(100svh - 65px + (var(--n) - 1) * 120px); margin-bottom: 56px; --nav-h: 65px; }
   .dash__stick {
@@ -674,7 +674,14 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .dash__info .job__wins { gap: 6px; }
   .dash__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 }
-@media (min-width: 861px) and (min-height: 620px) and (prefers-reduced-motion: reduce) { .dash__shot, .dash__info { transition: none; transform: none; } }
+@media (min-width: 861px) and (min-height: 500px) and (prefers-reduced-motion: reduce) { .dash__shot, .dash__info { transition: none; transform: none; } }
+/* Short windows (a zoomed-in browser, a small laptop): tighten the details so the longest role still fits under the menu bar */
+@media (min-width: 861px) and (min-height: 500px) and (max-height: 680px) {
+  .dash__info { gap: 9px; font-size: .9375rem; line-height: 1.45; }
+  .dash__role { font-size: clamp(1.15rem, 1.7vw, 1.45rem); }
+  .dash__company { margin-top: -5px; }
+  .dash__info .job__wins { gap: 3px; }
+}
 
 /* Toolkit: the groups stack as you scroll down, each card sliding up over the last; inside each, the skills float and bounce off each other. */
 .tk { grid-column: 1 / -1; position: relative; --nav-h: 65px; }
@@ -708,11 +715,11 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .tk__arena.is-static .tk__chip { position: static; }
 .tk__hint { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
 .tk__hint:empty { display: none; }
-@media (min-width: 861px) and (min-height: 620px) {
+@media (min-width: 861px) and (min-height: 500px) {
   .tk__panel { position: sticky; top: calc(var(--nav-h) + 16px + var(--i) * 14px); padding-top: 18px; border-top: 1px solid var(--line); box-shadow: 0 -24px 32px -16px rgba(0, 0, 0, .55); }
   .tk__arena { height: clamp(260px, 46svh, 440px); }
 }
-@media (max-width: 860px), (max-height: 619px) {
+@media (max-width: 860px), (max-height: 499px) {
   .tk__arena { height: 300px; }
 }
 
