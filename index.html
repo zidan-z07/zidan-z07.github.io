@@ -676,6 +676,50 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 }
 @media (min-width: 861px) and (min-height: 620px) and (prefers-reduced-motion: reduce) { .dash__shot, .dash__info { transition: none; transform: none; } }
 
+/* Toolkit: groups slide sideways as you scroll down; inside each, the skills float and bounce off each other. */
+.tk { grid-column: 1 / -1; position: relative; --nav-h: 65px; }
+.tk__stick { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); }
+.tk__track { display: flex; gap: 24px; will-change: transform; }
+.tk__panel { flex: none; width: 82%; display: grid; gap: 18px; align-content: start; }
+.tk__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.tk__title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 4vw, 3.4rem); letter-spacing: -.03em; line-height: 1; color: var(--ink); }
+.tk__count { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tk__arena {
+  position: relative; height: clamp(280px, 52svh, 520px); border-radius: 22px; overflow: hidden; touch-action: pan-y;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(90% 80% at 15% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--c) 9%, transparent), transparent 65%),
+    var(--surface);
+}
+.tk__arena::before {
+  content: ""; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000, transparent 80%); mask-image: radial-gradient(circle at 50% 50%, #000, transparent 80%);
+}
+.tk__chip {
+  position: absolute; left: 0; top: 0; white-space: nowrap; user-select: none; cursor: grab; will-change: transform;
+  font-family: var(--font-body); font-weight: 600; font-size: clamp(1rem, 1.5vw, 1.25rem); color: var(--ink);
+  padding: 12px 20px; border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8);
+}
+.tk__chip:active { cursor: grabbing; }
+.tk__arena.is-static { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; padding: 24px; }
+.tk__arena.is-static .tk__chip { position: static; }
+.tk__hint { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 12px; }
+@media (min-width: 861px) and (min-height: 620px) {
+  .tk { height: calc(100vh - var(--nav-h) + (var(--n) - 1) * 55vh); height: calc(100svh - var(--nav-h) + (var(--n) - 1) * 55svh); }
+  .tk__stick { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); display: grid; align-content: center; }
+}
+@media (max-width: 860px), (max-height: 619px) {
+  .tk__stick { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .tk__stick::-webkit-scrollbar { display: none; }
+  .tk__track { transform: none !important; }
+  .tk__panel { width: 86%; scroll-snap-align: start; }
+  .tk__arena { height: 340px; }
+}
+
 /* ---------- Projects ---------- */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
 .card {
@@ -1182,12 +1226,13 @@ kbd {
 
     <!-- SKILLS -->
     <section class="section" id="skills" aria-labelledby="skills-title">
-      <div class="wrap section__grid">
+      <div class="wrap section__grid section__grid--stack">
         <header class="section__label reveal">
           <p class="kicker">Skills</p>
           <h2 class="section__title" id="skills-title">Toolkit</h2>
         </header>
         <div class="skill-groups" id="skill-groups">
+          <div class="tk" id="tk"></div>
           <div class="skill-group reveal" id="cert-wrap">
             <h3 class="minor-title">Certifications</h3>
             <div class="cert-groups" id="cert-list"></div>
@@ -1494,10 +1539,10 @@ window.PROFILE = {
   ],
 
   skills: [
-    { group: "Build & Design", items: ["OpenSCAD", "SolidWorks (learning)", "AutoCAD", "Hands-on prototyping"] },
-    { group: "Code & Hardware", items: ["Python", "Raspberry Pi", "OBD-II / ELM327 diagnostics"] },
-    { group: "People", items: ["Teaching and public speaking", "Team leadership"] },
-    { group: "Languages", items: ["English", "Urdu", "Hindi"] }
+    { group: "Build & Design", tone: "teal", items: ["OpenSCAD", "SolidWorks (learning)", "AutoCAD", "Hands-on prototyping"] },
+    { group: "Code & Hardware", tone: "orange", items: ["Python", "Raspberry Pi", "OBD-II / ELM327 diagnostics"] },
+    { group: "People", tone: "gold", items: ["Teaching and public speaking", "Team leadership"] },
+    { group: "Languages", tone: "ink", items: ["English", "Urdu", "Hindi"] }
   ],
 
   proofs: {                                          // records a certification can open in the side panel
@@ -1883,12 +1928,7 @@ window.PROFILE = {
   function renderSkills() {
     const wrap = $('#skill-groups');
     const certs = $('#cert-wrap');
-    list(P.skills).forEach((g) => {
-      wrap.insertBefore(h('div', { class: 'skill-group reveal' },
-        h('h3', { class: 'minor-title', text: g.group }),
-        h('ul', { class: 'badges' }, list(g.items).map((n) => h('li', { class: 'badge', text: n })))
-      ), certs);
-    });
+    buildToolkit(list(P.skills));
 
     const cl = $('#cert-list');
     const badge = (c, issuer) => {
@@ -2206,6 +2246,129 @@ window.PROFILE = {
         if (Math.abs(p - k) > .03) goTo(k);
       }, 160);
     }, { passive: true });
+  }
+
+  // Toolkit: one panel per skill group. Desktop: the row slides sideways while you scroll down.
+  // Phones: swipe sideways. In each panel the skills drift, bounce off the walls and each other, and dodge the pointer.
+  function buildToolkit(groups) {
+    const root = $('#tk'); if (!root || !groups.length) return;
+    const n = groups.length, pad = (k) => String(k).padStart(2, '0');
+    const tones = { teal: 'var(--accent-2)', gold: 'var(--gold)', orange: 'var(--accent)', ink: 'var(--muted)' };
+    root.style.setProperty('--n', n);
+    const track = h('div', { class: 'tk__track' }), worlds = [];
+    groups.forEach((g, gi) => {
+      const arena = h('div', { class: 'tk__arena', role: 'list', 'aria-label': g.group });
+      const chips = list(g.items).map((t) => h('span', { class: 'tk__chip', role: 'listitem', text: t }));
+      arena.append(...chips);
+      const panel = h('section', { class: 'tk__panel', 'aria-label': g.group },
+        h('div', { class: 'tk__head' }, h('h3', { class: 'tk__title', text: g.group }), h('span', { class: 'tk__count', text: `${pad(gi + 1)} / ${pad(n)}` })),
+        arena);
+      panel.style.setProperty('--c', tones[g.tone] || 'var(--accent-2)');
+      track.append(panel);
+      worlds.push({ arena, chips, bodies: [], live: false, ptr: null });
+    });
+    const stick = h('div', { class: 'tk__stick' }, track);
+    root.append(stick, h('p', { class: 'tk__hint', text: reduceMotion ? '' : 'Drag the skills around' }));
+    if (reduceMotion) { worlds.forEach((w) => w.arena.classList.add('is-static')); }
+
+    // sideways slide driven by vertical scroll (desktop)
+    const pinned = () => matchMedia('(min-width: 861px) and (min-height: 620px)').matches;
+    let raf = 0;
+    const slide = () => {
+      raf = 0;
+      if (!pinned()) { track.style.transform = ''; return; }
+      const span = Math.max(1, root.offsetHeight - stick.offsetHeight);
+      const p = Math.min(1, Math.max(0, (65 - root.getBoundingClientRect().top) / span));
+      const max = Math.max(0, track.scrollWidth - stick.clientWidth);
+      track.style.transform = `translate3d(${(-p * max).toFixed(1)}px, 0, 0)`;
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(slide); };
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); slide();
+    if (reduceMotion) return;
+
+    // physics
+    const setup = (w) => {
+      const W = w.arena.clientWidth, H = w.arena.clientHeight; w.W = W; w.H = H;
+      w.bodies = w.chips.map((el, i) => {
+        const bw = el.offsetWidth, bh = el.offsetHeight;
+        let x = 0, y = 0;
+        for (let tries = 0; tries < 60; tries++) {
+          x = Math.random() * Math.max(1, W - bw); y = Math.random() * Math.max(1, H - bh);
+          if (!w.bodies.some((o) => x < o.x + o.w + 12 && x + bw + 12 > o.x && y < o.y + o.h + 12 && y + bh + 12 > o.y)) break;
+        }
+        const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 35;
+        const b = { el, x, y, w: bw, h: bh, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, sp, drag: false };
+        w.bodies.push(b); return b;
+      });
+    };
+    const step = (w, dt) => {
+      const B = w.bodies, W = w.W, H = w.H;
+      for (const b of B) {
+        if (b.drag) continue;
+        if (w.ptr) {   // dodge the pointer
+          const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = cx - w.ptr.x, dy = cy - w.ptr.y, d = Math.hypot(dx, dy);
+          if (d < 130 && d > 0.1) { const f = (130 - d) / 130 * 900 * dt; b.vx += dx / d * f; b.vy += dy / d * f; }
+        }
+        const v = Math.hypot(b.vx, b.vy) || 1, target = b.sp, k = Math.min(1, dt * 1.2);   // ease back to cruising speed
+        const nv = v + (target - v) * k; b.vx *= nv / v; b.vy *= nv / v;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); } else if (b.x + b.w > W) { b.x = W - b.w; b.vx = -Math.abs(b.vx); }
+        if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); } else if (b.y + b.h > H) { b.y = H - b.h; b.vy = -Math.abs(b.vy); }
+      }
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+        const a = B[i], c = B[j];
+        const ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
+        if (ox <= 0 || oy <= 0) continue;
+        const ma = a.drag ? 0 : 1, mc = c.drag ? 0 : 1; if (!ma && !mc) continue;
+        if (ox < oy) {
+          const s = (a.x + a.w / 2 < c.x + c.w / 2) ? -1 : 1, push = ox / (ma + mc);
+          a.x += s * push * ma; c.x -= s * push * mc;
+          if (ma && mc) { const t = a.vx; a.vx = c.vx; c.vx = t; } else if (ma) a.vx = s * Math.abs(a.vx) + (c.vx || 0); else c.vx = -s * Math.abs(c.vx) + (a.vx || 0);
+        } else {
+          const s = (a.y + a.h / 2 < c.y + c.h / 2) ? -1 : 1, push = oy / (ma + mc);
+          a.y += s * push * ma; c.y -= s * push * mc;
+          if (ma && mc) { const t = a.vy; a.vy = c.vy; c.vy = t; } else if (ma) a.vy = s * Math.abs(a.vy) + (c.vy || 0); else c.vy = -s * Math.abs(c.vy) + (a.vy || 0);
+        }
+      }
+      for (const b of B) b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0)`;
+    };
+    worlds.forEach((w) => {
+      const local = (ev) => { const r = w.arena.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+      w.arena.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') w.ptr = local(ev); });
+      w.arena.addEventListener('pointerleave', () => { w.ptr = null; });
+      // drag and throw
+      w.chips.forEach((el, i) => {
+        el.addEventListener('pointerdown', (ev) => {
+          const b = w.bodies[i]; if (!b) return;
+          ev.preventDefault(); el.setPointerCapture(ev.pointerId);
+          const s = local(ev), off = { x: s.x - b.x, y: s.y - b.y }; let last = { ...s, t: performance.now() };
+          b.drag = true; b.vx = b.vy = 0; w.ptr = null;
+          const move = (e2) => {
+            const q = local(e2), now = performance.now(), dt = Math.max(.008, (now - last.t) / 1000);
+            b.vx = (q.x - last.x) / dt; b.vy = (q.y - last.y) / dt; last = { ...q, t: now };
+            b.x = Math.min(w.W - b.w, Math.max(0, q.x - off.x)); b.y = Math.min(w.H - b.h, Math.max(0, q.y - off.y));
+          };
+          const up = () => {
+            b.drag = false; const v = Math.hypot(b.vx, b.vy), cap = 900; if (v > cap) { b.vx *= cap / v; b.vy *= cap / v; }
+            el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+          };
+          el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+        });
+      });
+    });
+    let last = 0, loop = 0;
+    const tick = (now) => {
+      loop = 0;
+      const dt = Math.min(.033, (now - (last || now)) / 1000); last = now;
+      let any = false;
+      worlds.forEach((w) => { if (w.live) { any = true; if (!w.bodies.length || w.W !== w.arena.clientWidth || w.H !== w.arena.clientHeight) { if (!w.bodies.length) setup(w); else { w.W = w.arena.clientWidth; w.H = w.arena.clientHeight; } } step(w, dt); } });
+      if (any) loop = requestAnimationFrame(tick); else last = 0;
+    };
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((e) => { const w = worlds.find((x) => x.arena === e.target); if (w) w.live = e.isIntersecting; });
+      if (!loop) loop = requestAnimationFrame(tick);
+    }, { threshold: 0 });
+    worlds.forEach((w) => io.observe(w.arena));
   }
 
   function pressLink(press, cls) {
