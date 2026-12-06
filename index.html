@@ -593,6 +593,49 @@ button.job__media:focus-visible { outline: 2px solid var(--accent); outline-offs
 .lead__org a:hover { color: var(--ink); }
 .lead__dates { color: var(--muted); font-size: .95rem; margin-top: -4px; }
 
+/* On campus as directory rows */
+.yc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.yc-top .subhead { margin-bottom: 0; }
+.yc-count { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.yc-list { border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); background: var(--surface); overflow: hidden; }
+.yc-row {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 22px; align-items: center;
+  padding: 22px 26px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; position: relative;
+  transition: background-color .25s var(--ease);
+}
+.yc-row:first-child { border-top: 0; }
+.yc-row::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); transform: scaleY(0); transition: transform .3s var(--ease); }
+a.yc-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+a.yc-row:hover::before, a.yc-row:focus-visible::before { transform: scaleY(1); }
+a.yc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.yc-logo {
+  width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: -.02em; color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+}
+.yc-main { min-width: 0; }
+.yc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.yc-name { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; letter-spacing: -.015em; line-height: 1.3; }
+.yc-org { color: var(--muted); font-size: .95rem; }
+.yc-desc { margin-top: 4px; max-width: 72ch; color: color-mix(in srgb, var(--ink) 88%, var(--muted)); }
+.yc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.yc-tags li {
+  font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 6px; color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.yc-tags .yc-batch { display: inline-flex; align-items: center; gap: 7px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.yc-tags .yc-batch::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+.yc-go {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center;
+  color: var(--muted); font-size: 1.05rem; transition: transform .3s var(--ease), color .2s, border-color .2s;
+}
+a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); border-color: var(--muted); }
+@media (max-width: 640px) {
+  .yc-row { grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 18px 18px; align-items: start; }
+  .yc-logo { width: 48px; height: 48px; border-radius: 12px; font-size: .85rem; }
+  .yc-go { display: none; }
+}
+
 /* ---------- Projects ---------- */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
 .card {
@@ -1048,8 +1091,8 @@ kbd {
             <ol class="timeline" id="timeline"></ol>
           </div>
           <div id="oncampus">
-            <h3 class="subhead">On campus</h3>
-            <div class="lead-grid" id="oncampus-list"></div>
+            <div class="yc-top"><h3 class="subhead">On campus</h3><span class="yc-count" id="oncampus-count"></span></div>
+            <div class="yc-list" id="oncampus-list"></div>
           </div>
         </div>
       </div>
@@ -1372,6 +1415,7 @@ window.PROFILE = {
       orgUrl: "https://www.linkedin.com/company/mcmaster-technology-club/",
       badge: "IGVC team",
       dates: "Since Oct 2026",
+      mark: "TC", tone: "teal", kind: "Engineering team",
       description: "Building an autonomous ground vehicle to compete at the Intelligent Ground Vehicle Competition in Michigan."
     },
     {
@@ -1380,6 +1424,7 @@ window.PROFILE = {
       orgUrl: "https://www.linkedin.com/company/the-bachelor-of-technology-association/",
       badge: "1 of 4 selected",
       dates: "Since Jan 2026",
+      mark: "BTA", tone: "gold", kind: "Student association",
       description: "One of four program representatives chosen through a competitive selection. Member of the Merch Committee, including the lanyard project."
     },
     {
@@ -1387,6 +1432,7 @@ window.PROFILE = {
       org: "McMaster Residence Life Team",
       orgUrl: "https://www.linkedin.com/company/hcs-mcmaster/",
       badge: "Welcome Week 2026",
+      mark: "RL", tone: "orange", kind: "Residence life",
       description: "Helped first-years move in and settle into residence during move-in weekend and Welcome Week."
     }
   ],
@@ -1690,15 +1736,31 @@ window.PROFILE = {
 
     const items = list(P.onCampus);
     const wrap = $('#oncampus-list');
-    items.forEach((l) => wrap.append(h('article', { class: 'lead reveal', 'data-tilt': '' },
-      h('div', { class: 'lead__top' },
-        h('h4', { class: 'lead__title', text: l.title }),
-        l.badge ? h('span', { class: 'lead__badge', text: l.badge }) : null
-      ),
-      l.org ? h('p', { class: 'lead__org' }, safeUrl(l.orgUrl) ? h('a', external(safeUrl(l.orgUrl)), l.org) : l.org) : null,
-      l.dates ? h('p', { class: 'lead__dates', text: l.dates }) : null,
-      l.description ? h('p', { text: l.description }) : null
-    )));
+    // Directory rows, in the style of a startup directory: logo tile, name + org, one line, tags.
+    const tones = { teal: 'var(--accent-2)', gold: 'var(--gold)', orange: 'var(--accent)' };
+    items.forEach((l) => {
+      const url = safeUrl(l.orgUrl);
+      const batch = l.dates || l.badge;
+      const tags = [l.dates ? l.badge : null, l.kind].filter(Boolean);
+      const row = h(url ? 'a' : 'article', Object.assign({ class: 'yc-row reveal' }, url ? external(url) : {}),
+        h('span', { class: 'yc-logo', 'aria-hidden': 'true', text: l.mark || monogram(l.org || l.title) }),
+        h('div', { class: 'yc-main' },
+          h('div', { class: 'yc-head' },
+            h('h4', { class: 'yc-name', text: l.title }),
+            l.org ? h('span', { class: 'yc-org', text: l.org }) : null
+          ),
+          l.description ? h('p', { class: 'yc-desc', text: l.description }) : null,
+          h('ul', { class: 'yc-tags', 'aria-label': 'Tags' },
+            batch ? h('li', { class: 'yc-batch', text: batch }) : null,
+            ...tags.map((t) => h('li', { text: t }))
+          )
+        ),
+        url ? h('span', { class: 'yc-go', 'aria-hidden': 'true', text: '\u2197' }) : null
+      );
+      row.style.setProperty('--c', tones[l.tone] || 'var(--accent-2)');
+      wrap.append(row);
+    });
+    const cnt = $('#oncampus-count'); if (cnt) cnt.textContent = `${items.length} ${items.length === 1 ? 'role' : 'roles'}`;
     $('#oncampus').hidden = !items.length;
   }
 
