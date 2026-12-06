@@ -2136,6 +2136,11 @@ window.PROFILE = {
       const a = img(e.image), b = a ? img(e.image2) : null;
       const frame = h('div', { class: 'dash__frame' }, a || h('div', { class: 'dash__art', 'aria-hidden': 'true' }, h('span', { text: monogram(e.company) })), b);
       const shot = h('div', { class: 'dash__shot' }, frame);
+      // frame takes the photo's own shape (between 4:5 and 3:2), so a landscape photo is not zoomed in and blurred
+      if (a) {
+        const fit = () => { if (!a.naturalWidth) return; const r = Math.min(1.5, Math.max(.8, a.naturalWidth / a.naturalHeight)); frame.style.aspectRatio = String(r); shot.style.width = `min(100%, calc((100svh - 200px) * ${r.toFixed(3)}))`; };
+        a.complete ? fit() : a.addEventListener('load', fit, { once: true });
+      }
       const parts = String(e.dates || '').split(' · ').filter(Boolean);
       const info = h('div', { class: 'dash__info' },
         h('p', { class: 'dash__when' }, e.current === true ? h('span', { class: 'job__now', text: 'Now' }) : null, ...[...parts, e.location].filter(Boolean).map((t) => h('span', { class: 'dash__bit', text: t }))),
