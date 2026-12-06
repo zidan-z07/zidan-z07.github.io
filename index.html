@@ -678,7 +678,8 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 
 /* Toolkit: groups slide sideways as you scroll down; inside each, the skills float and bounce off each other. */
 .tk { grid-column: 1 / -1; position: relative; --nav-h: 65px; }
-.tk__stick { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); }
+.tk__stick { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tk__view { overflow: hidden; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
 .tk__track { display: flex; gap: 24px; will-change: transform; }
 .tk__panel { flex: none; width: 82%; display: grid; gap: 18px; align-content: start; }
 .tk__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -713,8 +714,8 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .tk__stick { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); display: grid; align-content: center; }
 }
 @media (max-width: 860px), (max-height: 619px) {
-  .tk__stick { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-  .tk__stick::-webkit-scrollbar { display: none; }
+  .tk__view { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-inline: var(--gutter); }
+  .tk__view::-webkit-scrollbar { display: none; }
   .tk__track { transform: none !important; }
   .tk__panel { width: 86%; scroll-snap-align: start; }
   .tk__arena { height: 340px; }
@@ -2267,38 +2268,56 @@ window.PROFILE = {
       track.append(panel);
       worlds.push({ arena, chips, bodies: [], live: false, ptr: null });
     });
-    const stick = h('div', { class: 'tk__stick' }, track);
-    root.append(stick, h('p', { class: 'tk__hint', text: reduceMotion ? '' : 'Drag the skills around' }));
+    // the hint sits inside the sticky part so it never scrolls across the panels
+    const view = h('div', { class: 'tk__view' }, track);
+    const stick = h('div', { class: 'tk__stick' }, view, h('p', { class: 'tk__hint', text: reduceMotion ? '' : 'Drag the skills around' }));
+    root.append(stick);
     if (reduceMotion) { worlds.forEach((w) => w.arena.classList.add('is-static')); }
 
-    // sideways slide driven by vertical scroll (desktop)
+    // sideways slide driven by vertical scroll (desktop): each panel rests lined up with the page edge, then glides to the next
     const pinned = () => matchMedia('(min-width: 861px) and (min-height: 620px)').matches;
+    const panels = [...track.children];
     let raf = 0;
     const slide = () => {
       raf = 0;
       if (!pinned()) { track.style.transform = ''; return; }
       const span = Math.max(1, root.offsetHeight - stick.offsetHeight);
       const p = Math.min(1, Math.max(0, (65 - root.getBoundingClientRect().top) / span));
-      const max = Math.max(0, track.scrollWidth - stick.clientWidth);
-      track.style.transform = `translate3d(${(-p * max).toFixed(1)}px, 0, 0)`;
+      const padL = parseFloat(getComputedStyle(view).paddingLeft) || 0;
+      const max = Math.max(0, track.scrollWidth - (view.clientWidth - padL * 2));
+      let x = 0;
+      if (n > 1) {
+        const stops = panels.map((el) => Math.min(max, el.offsetLeft - panels[0].offsetLeft));
+        const t = p * (n - 1), i = Math.min(n - 2, Math.floor(t)), hold = 0.18;
+        let e = Math.min(1, Math.max(0, (t - i - hold) / (1 - hold * 2))); e = e * e * (3 - 2 * e);
+        x = stops[i] + (stops[i + 1] - stops[i]) * e;
+      }
+      track.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(slide); };
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); slide();
+    addEventListener('scroll', ask, { passive: true }); addEventListener('scrollend', ask); addEventListener('resize', ask); slide();
     if (reduceMotion) return;
 
-    // physics
+    // physics. M keeps chips off the walls so the rounded corners never clip them.
+    const M = 12;
+    const hiX = (w, b) => Math.max(M, w.W - M - b.w), hiY = (w, b) => Math.max(M, w.H - M - b.h);
+    const clamp = (w, b) => { b.x = Math.min(hiX(w, b), Math.max(M, b.x)); b.y = Math.min(hiY(w, b), Math.max(M, b.y)); };
+    // chips change size when the web font lands or the screen resizes: re-measure them so the walls stay right
+    const sizer = new ResizeObserver((ents) => ents.forEach((e) => {
+      for (const w of worlds) { const b = w.bodies.find((o) => o.el === e.target); if (b) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; clamp(w, b); } }
+    }));
     const setup = (w) => {
       const W = w.arena.clientWidth, H = w.arena.clientHeight; w.W = W; w.H = H;
       w.bodies = w.chips.map((el, i) => {
         const bw = el.offsetWidth, bh = el.offsetHeight;
-        let x = 0, y = 0;
+        let x = M, y = M;
         for (let tries = 0; tries < 60; tries++) {
-          x = Math.random() * Math.max(1, W - bw); y = Math.random() * Math.max(1, H - bh);
+          x = M + Math.random() * Math.max(0, W - M * 2 - bw); y = M + Math.random() * Math.max(0, H - M * 2 - bh);
           if (!w.bodies.some((o) => x < o.x + o.w + 12 && x + bw + 12 > o.x && y < o.y + o.h + 12 && y + bh + 12 > o.y)) break;
         }
         const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 35;
         const b = { el, x, y, w: bw, h: bh, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, sp, drag: false };
-        w.bodies.push(b); return b;
+        w.bodies.push(b); sizer.observe(el); return b;
       });
     };
     const step = (w, dt) => {
@@ -2312,8 +2331,8 @@ window.PROFILE = {
         const v = Math.hypot(b.vx, b.vy) || 1, target = b.sp, k = Math.min(1, dt * 1.2);   // ease back to cruising speed
         const nv = v + (target - v) * k; b.vx *= nv / v; b.vy *= nv / v;
         b.x += b.vx * dt; b.y += b.vy * dt;
-        if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); } else if (b.x + b.w > W) { b.x = W - b.w; b.vx = -Math.abs(b.vx); }
-        if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); } else if (b.y + b.h > H) { b.y = H - b.h; b.vy = -Math.abs(b.vy); }
+        if (b.x < M) { b.x = M; b.vx = Math.abs(b.vx); } else if (b.x > hiX(w, b)) { b.x = hiX(w, b); b.vx = -Math.abs(b.vx); }
+        if (b.y < M) { b.y = M; b.vy = Math.abs(b.vy); } else if (b.y > hiY(w, b)) { b.y = hiY(w, b); b.vy = -Math.abs(b.vy); }
       }
       for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
         const a = B[i], c = B[j];
@@ -2330,6 +2349,7 @@ window.PROFILE = {
           if (ma && mc) { const t = a.vy; a.vy = c.vy; c.vy = t; } else if (ma) a.vy = s * Math.abs(a.vy) + (c.vy || 0); else c.vy = -s * Math.abs(c.vy) + (a.vy || 0);
         }
       }
+      for (const b of B) clamp(w, b);   // a push from a neighbour can never shove a chip past the wall
       for (const b of B) b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0)`;
     };
     worlds.forEach((w) => {
@@ -2346,7 +2366,7 @@ window.PROFILE = {
           const move = (e2) => {
             const q = local(e2), now = performance.now(), dt = Math.max(.008, (now - last.t) / 1000);
             b.vx = (q.x - last.x) / dt; b.vy = (q.y - last.y) / dt; last = { ...q, t: now };
-            b.x = Math.min(w.W - b.w, Math.max(0, q.x - off.x)); b.y = Math.min(w.H - b.h, Math.max(0, q.y - off.y));
+            b.x = q.x - off.x; b.y = q.y - off.y; clamp(w, b);
           };
           const up = () => {
             b.drag = false; const v = Math.hypot(b.vx, b.vy), cap = 900; if (v > cap) { b.vx *= cap / v; b.vy *= cap / v; }
