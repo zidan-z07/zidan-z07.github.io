@@ -628,6 +628,18 @@ a.yc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px;
 }
 .yc-tags .yc-batch { display: inline-flex; align-items: center; gap: 7px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
 .yc-tags .yc-batch::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: currentColor; }
+/* A small framed photo that fades between pictures, like a print on a desk */
+.yc-row--show { grid-template-columns: 64px minmax(0, 1fr) 190px auto; }
+.yc-show {
+  width: 190px; aspect-ratio: 1; margin: 0; padding: 7px; border-radius: 6px; background: #efeae0;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .08);
+  transform: rotate(2deg); transition: transform .45s var(--ease);
+}
+a.yc-row:hover .yc-show { transform: rotate(0deg) scale(1.03); }
+.yc-show__in { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; background: #111; }
+.yc-show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s var(--ease); }
+.yc-show img.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .yc-show, .yc-show img { transition: none; } }
 .yc-go {
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center;
   color: var(--muted); font-size: 1.05rem; transition: transform .3s var(--ease), color .2s, border-color .2s;
@@ -637,6 +649,8 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .yc-row { grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 18px 18px; align-items: start; }
   .yc-logo { width: 48px; height: 48px; border-radius: 12px; font-size: .85rem; }
   .yc-go { display: none; }
+  .yc-row--show { grid-template-columns: 48px minmax(0, 1fr); }
+  .yc-show { grid-column: 1 / -1; width: min(100%, 320px); justify-self: center; transform: rotate(1.5deg); margin-top: 6px; }
 }
 
 /* Experience on desktop: photo | rolling list of jobs | details. Phones and tablets keep the timeline.
@@ -1664,7 +1678,11 @@ window.PROFILE = {
       badge: "1 of 4 selected",
       dates: "Since Jan 2026",
       mark: "BTA", tone: "gold", kind: "Student association",
-      description: "One of four program representatives chosen through a competitive selection. Member of the Merch Committee, including the lanyard project."
+      description: "One of four program representatives chosen through a competitive selection. Member of the Merch Committee, including the lanyard project.",
+      photos: [                                      // optional: square photos that fade into each other in a small frame
+        { src: "images/bta-mac.jpg", alt: "Zidan posing in front of giant white MAC letters on campus" },
+        { src: "images/bta-showcase.jpg", alt: "Zidan at a Bachelor of Technology event in an engineering lab" }
+      ]
     },
     {
       title: "Residence Orientation Rep",
@@ -1983,6 +2001,15 @@ window.PROFILE = {
       const url = safeUrl(l.orgUrl);
       const batch = l.dates || l.badge;
       const tags = [l.dates ? l.badge : null, l.kind].filter(Boolean);
+      // photos: shown in a small frame, fading from one to the next every few seconds while on screen
+      const pics = list(l.photos).filter((ph) => safeUrl(ph && ph.src));
+      const imgs = pics.map((ph, k) => h('img', { src: safeUrl(ph.src), alt: ph.alt || '', loading: 'lazy', decoding: 'async', width: 800, height: 800, class: k ? '' : 'is-on' }));
+      const show = imgs.length ? h('figure', { class: 'yc-show' }, h('span', { class: 'yc-show__in' }, imgs)) : null;
+      if (imgs.length > 1 && !reduceMotion) {
+        let k = 0, t = 0;
+        const step = () => { imgs[k].classList.remove('is-on'); k = (k + 1) % imgs.length; imgs[k].classList.add('is-on'); };
+        new IntersectionObserver(([en]) => { clearInterval(t); if (en.isIntersecting) t = setInterval(step, 3200); }).observe(show);
+      }
       const row = h(url ? 'a' : 'article', Object.assign({ class: 'yc-row reveal' }, url ? external(url) : {}),
         h('span', { class: 'yc-logo', 'aria-hidden': 'true', text: l.mark || monogram(l.org || l.title) }),
         h('div', { class: 'yc-main' },
@@ -1996,8 +2023,10 @@ window.PROFILE = {
             ...tags.map((t) => h('li', { text: t }))
           )
         ),
+        show,
         url ? h('span', { class: 'yc-go', 'aria-hidden': 'true', text: '\u2197' }) : null
       );
+      if (show) row.classList.add('yc-row--show');
       row.style.setProperty('--c', tones[l.tone] || 'var(--accent-2)');
       wrap.append(row);
     });
