@@ -689,13 +689,14 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .dash__list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
   /* details */
   /* --fit (set by script) scales the text up for roles with little to say, so the details stand as tall as the photo */
-  .dash__info { --fit: 1; display: grid; gap: calc(14px * var(--fit)); font-size: calc(1rem * var(--fit)); align-content: center; justify-self: end; width: min(100%, max(var(--shot-w), 380px)); }
+  .dash__info { --fit: 1; display: grid; gap: calc(12px * var(--fit)); font-size: calc(1rem * var(--fit)); align-content: center; justify-self: end; width: min(100%, max(var(--shot-w), 380px)); }
   .dash__when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--font-mono); font-size: calc(.8rem * var(--fit)); color: var(--muted); }
   .dash__bit { white-space: nowrap; }
   .dash__bit:not(:last-child)::after { content: "·"; margin-left: 10px; opacity: .7; }
   .dash__role { font-family: var(--font-display); font-weight: 600; font-size: calc(clamp(1.3rem, 2vw, 1.7rem) * var(--fit)); letter-spacing: -.02em; line-height: 1.2; }
   .dash__company { color: var(--ink); font-weight: 600; margin-top: -8px; }
   .dash__info .job__wins { gap: calc(6px * var(--fit)); }
+  .dash__info .job__summary { line-height: 1.5; }
   .dash .chip { font-size: calc(var(--label) * var(--fit)); padding: calc(4px * var(--fit)) calc(10px * var(--fit)); }
   .dash__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 }
@@ -1575,13 +1576,13 @@ window.PROFILE = {
       role: "STEM Program Instructor",
       company: "McMaster Engineering Community Outreach",
       location: "Hamilton, ON",
-      dates: "May 2026 to Aug 2026 · Full-time · Foundational Co-op (1st co-op term)",
+      dates: "May to Aug 2026 · Full-time · Foundational Co-op",
       current: false,
-      summary: "Delivered hands-on engineering workshops to students in Grades 3 to 9 at Venture Academy, with 25 students per workshop over 7 weeks.",
+      summary: "Ran hands-on engineering workshops for Grades 3 to 9 at Venture Academy, 25 students at a time over 7 weeks.",
       achievements: [],
       tags: ["Teaching", "STEM outreach", "Public speaking"],
       short: "Outreach",
-      image: { src: "images/stem-teaching.jpg", alt: "Zidan leaning over a table to help a student connect wires during a workshop", pos: "78% 50%" },   // the one picture shown on the card
+      image: { src: "images/stem-teaching.jpg", alt: "Zidan leaning over a table to help a student connect wires during a workshop", pos: "50% 50%", dashAspect: 1 },   // the one picture shown on the card
       press: {                                       // optional: a news mention, shown as a link
         label: "Featured in The Hamilton Spectator",
         note: "The camp was covered from July to August 2026.",
@@ -2399,7 +2400,7 @@ window.PROFILE = {
       const shot = h('div', { class: 'dash__shot' }, frame);
       // frame takes the photo's own shape (between 4:5 and 3:2), so a landscape photo is not zoomed in and blurred
       if (a) {
-        const fit = () => { if (!a.naturalWidth) return; const r = Math.min(1.5, Math.max(.8, a.naturalWidth / a.naturalHeight)); frame.style.aspectRatio = String(r); shot.style.width = `min(100%, calc((100svh - 200px) * ${r.toFixed(3)}))`; askFit(); };
+        const fit = () => { if (!a.naturalWidth) return; const r = Number(e.image.dashAspect) || Math.min(1.5, Math.max(.8, a.naturalWidth / a.naturalHeight)); /* dashAspect: crop a wide photo taller here */ frame.style.aspectRatio = String(r); shot.style.width = `min(100%, calc((100svh - 200px) * ${r.toFixed(3)}))`; askFit(); };
         a.complete ? fit() : a.addEventListener('load', fit, { once: true });
       }
       const parts = String(e.dates || '').split(' · ').filter(Boolean);
