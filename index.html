@@ -616,6 +616,8 @@ a.yc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px;
   font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: -.02em; color: var(--c);
   background: color-mix(in srgb, var(--c) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
 }
+.yc-logo--img { overflow: hidden; background: none; border-color: var(--line); }
+.yc-logo--img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .yc-main { min-width: 0; }
 .yc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .yc-name { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; letter-spacing: -.015em; line-height: 1.3; }
@@ -1670,6 +1672,7 @@ window.PROFILE = {
       badge: "IGVC team",
       dates: "Since Oct 2026",
       mark: "TC", tone: "teal", kind: "Engineering team",
+      logo: "images/logo-techclub.svg",             // optional: replaces the letters tile
       description: "Building an autonomous ground vehicle to compete at the Intelligent Ground Vehicle Competition in Michigan."
     },
     {
@@ -1679,6 +1682,7 @@ window.PROFILE = {
       badge: "1 of 4 selected",
       dates: "Since Jan 2026",
       mark: "BTA", tone: "gold", kind: "Student association",
+      logo: "images/logo-bta.png",
       description: "One of four program representatives chosen through a competitive selection. Member of the Merch Committee, including the lanyard project.",
       photos: [                                      // optional: square photos that fade into each other in a small frame
         { src: "images/bta-mac.jpg", alt: "Zidan posing in front of giant white MAC letters on campus" },
@@ -1692,6 +1696,7 @@ window.PROFILE = {
       orgUrl: "https://www.linkedin.com/company/hcs-mcmaster/",
       badge: "Welcome Week 2026",
       mark: "RL", tone: "orange", kind: "Residence life",
+      logo: "images/logo-mcmaster.png",
       description: "Helped first-years move in and settle into residence during move-in weekend and Welcome Week.",
       photos: [
         { src: "images/res-mkw.jpg", alt: "Zidan in painted coveralls holding a stack of MKW Monkeys signs" },
@@ -2019,7 +2024,9 @@ window.PROFILE = {
         new IntersectionObserver(([en]) => { clearInterval(t); if (en.isIntersecting) t = setInterval(step, 3200); }).observe(show);
       }
       const row = h(url ? 'a' : 'article', Object.assign({ class: 'yc-row reveal' }, url ? external(url) : {}),
-        h('span', { class: 'yc-logo', 'aria-hidden': 'true', text: l.mark || monogram(l.org || l.title) }),
+        safeUrl(l.logo)
+          ? h('span', { class: 'yc-logo yc-logo--img', 'aria-hidden': 'true' }, h('img', { src: safeUrl(l.logo), alt: '', width: 64, height: 64, loading: 'lazy', decoding: 'async' }))
+          : h('span', { class: 'yc-logo', 'aria-hidden': 'true', text: l.mark || monogram(l.org || l.title) }),
         h('div', { class: 'yc-main' },
           h('div', { class: 'yc-head' },
             h('h4', { class: 'yc-name', text: l.title }),
