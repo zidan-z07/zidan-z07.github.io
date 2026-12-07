@@ -2085,7 +2085,9 @@ window.PROFILE = {
     buildToolkit(list(P.skills));
 
     // Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs still from a rail
-    // on a strap printed with the issuer's name. Zidan found the swinging version too much, so nothing moves.
+    // on a strap printed with the issuer's name. The first time the section scrolls into view, each badge drops from behind the
+    // rail and swings to rest once (a rope of verlet points); after that, and for reduced-motion visitors, nothing moves.
+    // Zidan found the draggable version too much, so there is no dragging, brushing or scroll swing.
     // Every certification line on a badge opens its proof in the side panel.
     const cl = $('#cert-list');
     const groups = [];
@@ -2166,12 +2168,79 @@ window.PROFILE = {
     };
 
     const draw = (o) => {   // straight strap from the ring to the clip; the badge hangs still
+      if (o.hidden) return;
       o.path.setAttribute('d', `M${o.ax.toFixed(1)} ${o.ay.toFixed(1)} L${o.ax.toFixed(1)} ${(o.ay + o.L).toFixed(1)}`);
       o.el.style.transform = `translate(${(o.ax - o.w / 2).toFixed(1)}px, ${(o.ay + o.L - 4).toFixed(1)}px)`;
     };
+    let dropping = false;
     layout();
     let lastW = box.clientWidth;
-    addEventListener('resize', () => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; layout(); } }, { passive: true });
+    addEventListener('resize', () => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; dropping = false; layout(); } }, { passive: true });
+
+    // the one-time drop
+    const N = 10, G = 2600, DAMP = .988, STEP = 1 / 120;
+    const show = (o) => { o.hidden = false; o.el.style.visibility = 'visible'; o.text.style.visibility = 'visible'; };
+    const hide = (o) => { o.hidden = true; o.el.style.visibility = 'hidden'; o.text.style.visibility = 'hidden'; o.path.setAttribute('d', ''); };
+    const physics = (o) => {
+      const p = o.pts, seg = o.L / N;
+      for (let k = 1; k <= N; k++) {
+        const q = p[k], vx = (q.x - q.px) * DAMP, vy = (q.y - q.py) * DAMP;
+        q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + G * STEP * STEP;
+      }
+      for (let it = 0; it < 16; it++) {
+        for (let k = 0; k < N; k++) {
+          const a = p[k], c = p[k + 1], wa = k === 0 ? 0 : 1, wc = k + 1 === N ? .35 : 1;
+          const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+          if (d <= seg) continue;   // a strap goes slack, it never pushes
+          const f = (d - seg) / d / (wa + wc);
+          a.x += dx * f * wa; a.y += dy * f * wa; c.x -= dx * f * wc; c.y -= dy * f * wc;
+        }
+      }
+      const e = p[N], f = p[N - 2];
+      const target = Math.max(-1.25, Math.min(1.25, -Math.atan2(e.x - f.x, e.y - f.y)));
+      o.rv = o.rv * .86 + (target - o.rot) * .09;
+      o.rot += o.rv;
+    };
+    const drawRope = (o) => {
+      const p = o.pts, e = p[N];
+      let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+      for (let k = 1; k < N; k++) d += ` Q${p[k].x.toFixed(1)} ${p[k].y.toFixed(1)} ${((p[k].x + p[k + 1].x) / 2).toFixed(1)} ${((p[k].y + p[k + 1].y) / 2).toFixed(1)}`;
+      o.path.setAttribute('d', `${d} L${e.x.toFixed(1)} ${e.y.toFixed(1)}`);
+      o.el.style.transform = `translate(${(e.x - o.w / 2).toFixed(1)}px, ${(e.y - 4).toFixed(1)}px) rotate(${o.rot.toFixed(4)}rad)`;
+    };
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      B.forEach(hide);
+      const drop = new IntersectionObserver((ents) => {
+        if (!ents.some((x) => x.isIntersecting)) return;
+        drop.disconnect();
+        dropping = true;
+        const t0 = performance.now(), live = [];
+        B.forEach((o, i) => setTimeout(() => {
+          if (!dropping) return;
+          const seg = o.L / N, dir = i % 2 ? 1 : -1;   // rope flipped up behind the rail, so the badge falls through and swings
+          o.pts = Array.from({ length: N + 1 }, (_, k) => { const x = o.ax + dir * k * seg * .35, y = o.ay - k * seg * .93; return { x, y, px: x, py: y }; });
+          o.rot = dir * 2.4; o.rv = 0; o.done = false; o.still = 0;
+          live.push(o); show(o);
+        }, 120 + i * 160));
+        let last = 0, acc = 0;
+        const frame = (t) => {
+          if (!dropping) { B.forEach((o) => { show(o); draw(o); }); return; }
+          const dt = last ? Math.min(.05, (t - last) / 1000) : STEP; last = t; acc += dt;
+          while (acc >= STEP) { acc -= STEP; live.forEach((o) => { if (!o.done) physics(o); }); }
+          live.forEach((o) => {
+            if (o.done) return;
+            const e = o.pts[N], moving = Math.abs(e.x - e.px) + Math.abs(e.y - e.py) + Math.abs(o.rv) * 40 + Math.abs(o.rot) * 20;
+            o.still = moving < .06 ? o.still + dt : 0;
+            if (o.still > .4) { o.done = true; draw(o); } else drawRope(o);
+          });
+          const allIn = live.length === B.length && live.every((o) => o.done);
+          if (allIn || t - t0 > 9000) { dropping = false; B.forEach((o) => { show(o); draw(o); }); return; }
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }, { threshold: .25 });
+      drop.observe(box);
+    }
     certs.hidden = !list(P.certifications).length;
   }
 
