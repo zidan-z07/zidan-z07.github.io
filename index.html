@@ -516,11 +516,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .job__date { display: grid; gap: 4px; padding-top: 6px; font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); line-height: 1.6; transition: color .45s var(--ease), opacity .5s var(--ease); }
 .job.is-active .job__date { color: var(--ink); }
 .job__date span { display: block; }
-.job__now {
-  justify-self: start; margin-bottom: 4px;
-  font-family: var(--font-mono); font-size: var(--label); letter-spacing: .12em; text-transform: uppercase;
-  color: var(--accent-2); border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px;
+.job__now, .job__date .job__now {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start;
+  font: inherit; line-height: inherit; color: var(--accent-2); white-space: nowrap;
 }
+.job__now::before {
+  content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+.dash__when .job__now::after { content: "·"; margin-left: 2px; color: var(--muted); opacity: .7; }
 .job__card { display: grid; grid-template-columns: minmax(0, 1fr) 210px; column-gap: 32px; align-items: start; min-width: 0; }
 .job__body { display: grid; gap: 10px; min-width: 0; }
 .job__titles { display: grid; gap: 4px; min-width: 0; }
@@ -557,7 +561,6 @@ button.job__media:focus-visible { outline: 2px solid var(--accent); outline-offs
   .job::before { inset: 0 -12px 0 -14px; border-radius: 18px; }
   .job__date { padding-top: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; }
   .job__date span { display: inline; }
-  .job__now { margin-bottom: 0; }
   .job__card { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .job__media { order: -1; aspect-ratio: 16 / 10; }
   .job__media--mono { display: none; }
@@ -1404,7 +1407,7 @@ kbd {
    Conventions
    - Lists are shown in the order written here.
    - "dates" is shown exactly as written. Use "to" for ranges.
-   - Set current: true on roles you still hold (shows a "Now" pill).
+   - Set current: true on roles you still hold (shows a green dot and "Current").
    - Optional fields can be "" or [] and empty things hide themselves.
    - Photos: put image files in the /images folder and list them in a
      project's "images", e.g. { src: "images/fit.png", alt: "..." }.
@@ -1943,7 +1946,7 @@ window.PROFILE = {
       ol.append(h('li', { class: `job${isCurrent ? ' job--current' : ''}` },
         h('span', { class: 'job__dot', 'aria-hidden': 'true' }),
         h('p', { class: 'job__date' },
-          isCurrent ? h('span', { class: 'job__now', text: 'Now' }) : null,
+          isCurrent ? h('span', { class: 'job__now', text: 'Current' }) : null,
           ...String(e.dates || '').split(' · ').filter(Boolean).map((t) => h('span', { text: t })),
           e.location ? h('span', { text: e.location }) : null
         ),
@@ -2352,7 +2355,7 @@ window.PROFILE = {
       }
       const parts = String(e.dates || '').split(' · ').filter(Boolean);
       const info = h('div', { class: 'dash__info' },
-        h('p', { class: 'dash__when' }, e.current === true ? h('span', { class: 'job__now', text: 'Now' }) : null, ...[...parts, e.location].filter(Boolean).map((t) => h('span', { class: 'dash__bit', text: t }))),
+        h('p', { class: 'dash__when' }, e.current === true ? h('span', { class: 'job__now', text: 'Current' }) : null, ...[...parts, e.location].filter(Boolean).map((t) => h('span', { class: 'dash__bit', text: t }))),
         h('h3', { class: 'dash__role', text: e.role }),
         h('p', { class: 'dash__company', text: e.company }),
         e.summary ? h('p', { class: 'job__summary', text: e.summary }) : null,
