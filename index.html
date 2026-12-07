@@ -904,78 +904,31 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .cert-groups { display: grid; gap: 18px; margin-top: 4px; }
 .cert-group__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; font-weight: 600; font-size: 1rem; color: var(--ink); }
 .cert-group__issuer { font-weight: 500; font-size: .875rem; color: var(--muted); }
-/* Certifications: a Hall of Fame. Each certification is a gold trophy on a lit shelf with an engraved plaque; the spotlights come on one by one when the hall scrolls into view. The hall stays dark in light mode too, like a display case. */
-.hof {
-  position: relative; isolation: isolate; overflow: hidden; margin-top: 6px; border-radius: 26px; color: #efe7d6;
-  padding: clamp(28px, 4vw, 52px) clamp(14px, 3vw, 40px) clamp(22px, 3vw, 36px);
-  border: 1px solid #2c2418; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
-  background:
-    radial-gradient(110% 55% at 50% -12%, rgba(242, 184, 75, .14), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 120px),
-    linear-gradient(#17120c, #0b0907 72%, #070605);
+/* Certifications: plain cards. Issuer logo on a white tile, name, issuer, and a quiet "Proof" link that opens the record in the side panel. */
+.certs { display: grid; gap: 22px; }
+.certs__group { display: grid; gap: 10px; }
+.certs__label { margin: 0; font-family: var(--font-mono); font-size: var(--label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.certs__label span { font-weight: 400; opacity: .7; }
+.certs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
+.certs__list > li { display: flex; }
+.cert {
+  flex: 1; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: inherit; font: inherit; text-align: left; text-decoration: none;
+  transition: border-color .2s var(--ease), transform .2s var(--ease);
 }
-.hof__marquee { display: grid; justify-items: center; gap: 10px; text-align: center; }
-.hof__title {
-  margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5.4vw, 3.8rem); letter-spacing: -.02em; line-height: 1;
-  background: linear-gradient(180deg, #fff3c4 0%, #f2c14e 48%, #a8730f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .7));
-}
-.hof__rule { width: min(260px, 60%); height: 1px; background: linear-gradient(90deg, transparent, #c9952d, transparent); }
-.hof__note { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .1em; text-transform: uppercase; color: #a89a80; }
-.hof__wings { display: flex; flex-wrap: wrap; column-gap: clamp(20px, 3vw, 36px); }   /* small shelves share a row on wide screens */
-.hof__wing { flex: var(--k, 1) 1 calc(var(--k, 1) * 164px); min-width: 0; display: grid; align-content: start; gap: 4px; margin-top: clamp(22px, 3vw, 34px); }
-.hof__sign {
-  justify-self: start; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; padding: 7px 14px; border-radius: 8px;
-  font-family: var(--font-mono); font-size: var(--label); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #2a1d05;
-  background: linear-gradient(180deg, #f6d27a, #c9952d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 14px -8px #000;
-}
-.hof__sign-by { font-weight: 500; opacity: .75; }
-.hof__shelf { position: relative; list-style: none; margin: 0; padding: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 0 12px; }
-.hof__shelf::after {
-  content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 14px; border-radius: 3px; pointer-events: none;
-  background: linear-gradient(#3d2e19, #1f170c); box-shadow: inset 0 1px 0 rgba(255, 220, 150, .2), 0 14px 20px -10px #000;
-}
-.hof__item { display: flex; }
-.hof__trophy {
-  position: relative; isolation: isolate; flex: 1; display: grid; grid-template-rows: auto 1fr; justify-items: center; gap: 14px; padding: 40px 6px 14px;
-  background: none; border: 0; border-radius: 14px; color: inherit; font: inherit; text-align: center; text-decoration: none; cursor: pointer;
-}
-.hof__trophy:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
-.hof__light {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .1;
-  background:
-    conic-gradient(at 50% -8%, transparent 0 162deg, rgba(255, 226, 160, .13) 171deg, rgba(255, 236, 190, .2) 180deg, rgba(255, 226, 160, .13) 189deg, transparent 198deg);
-  transition: opacity .8s var(--ease) calc(var(--d, 0) * 120ms + 150ms), filter .3s var(--ease);
-}
-.hof__art { position: relative; display: block; line-height: 0; }
-.hof__art::after {   /* pool of light where the trophy stands */
-  content: ""; position: absolute; z-index: -1; left: -40%; right: -40%; bottom: -10px; height: 26px; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 214, 130, .4), transparent); opacity: 0;
-  transition: opacity .8s var(--ease) calc(var(--d, 0) * 120ms + 150ms);
-}
-.hof.is-lit .hof__art::after { opacity: 1; }
-.hof__art svg {
-  display: block; width: clamp(62px, 8vw, 88px); height: auto; overflow: visible;
-  filter: brightness(.45) saturate(.5) drop-shadow(0 10px 10px rgba(0, 0, 0, .6));
-  transition: filter .8s var(--ease) calc(var(--d, 0) * 120ms + 150ms), transform .35s var(--ease);
-}
-.hof.is-lit .hof__light { opacity: 1; }
-.hof.is-lit .hof__art svg { filter: brightness(1) saturate(1) drop-shadow(0 10px 12px rgba(0, 0, 0, .65)) drop-shadow(0 0 16px rgba(242, 184, 75, .2)); }
-.hof__trophy:hover .hof__light, .hof__trophy:focus-visible .hof__light { filter: brightness(1.6); transition-delay: 0s; }
-.hof__trophy:hover .hof__art svg, .hof__trophy:focus-visible .hof__art svg { transform: translateY(-6px) rotate(-3deg); transition-delay: 0s; }
-.hof__plaque {
-  display: grid; align-content: center; gap: 4px; width: 100%; max-width: 200px; padding: 8px 10px; border-radius: 6px;
-  background: linear-gradient(180deg, #2a2116, #191309); border: 1px solid #4a3a22; box-shadow: inset 0 1px 0 rgba(255, 220, 150, .12);
-}
-.hof__name { font-weight: 600; font-size: .875rem; line-height: 1.25; color: #f3e6c8; }
-.hof__by { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase; color: #a89a80; }
-.hof__trophy:hover .hof__plaque { border-color: #8a6a32; }
-.hof .m { fill: url(#hof-gold); }
-.hof .m-line { fill: none; stroke: url(#hof-gold); stroke-width: 4; stroke-linecap: round; }
-.hof .m-in { fill: #fff1c0; }
-.hof .b { fill: url(#hof-base); }
-.hof .rib-a { fill: #2f9e95; } .hof .rib-b { fill: #227a73; }
-@media (prefers-reduced-motion: reduce) { .hof__light, .hof__art svg { transition: none; } .hof__trophy:hover .hof__art svg { transform: none; } }
+button.cert, a.cert { cursor: pointer; }
+.cert__logo { width: 44px; height: 44px; border-radius: 10px; background: #fff; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.cert__logo img { width: 100%; height: 100%; object-fit: contain; }
+.cert__logo--pad img { width: 30px; height: 30px; }
+.cert__text { display: grid; gap: 2px; min-width: 0; }
+.cert__name { font-weight: 600; font-size: .95rem; line-height: 1.25; color: var(--ink); }
+.cert__by { font-size: .8125rem; color: var(--muted); }
+.cert__go { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); transition: color .2s var(--ease); }
+.cert__go svg { width: 14px; height: 14px; }
+.cert:hover, .cert:focus-visible { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateY(-1px); }
+.cert:hover .cert__go, .cert:focus-visible .cert__go { color: var(--accent); }
+.cert:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cert { transition: none; } .cert:hover, .cert:focus-visible { transform: none; } }
 
 .badge--link {
   color: var(--ink); text-decoration: none; cursor: pointer; font-family: inherit; line-height: inherit; text-align: left;
@@ -1726,14 +1679,14 @@ window.PROFILE = {
   },
 
   certifications: [                                // grouped; every one opens a preview in the side panel
-    { group: "First Aid & Safety", issuer: "Lifesaving Society", trophy: "cup", items: [
-      { name: "Standard First Aid with CPR-C", proof: "lifesaving" },
+    { group: "First Aid & Safety", issuer: "Lifesaving Society", logo: { src: "images/logo-lifesaving.png", alt: "Lifesaving Society" }, items: [
+      { name: "Standard First Aid with CPR‑C", proof: "lifesaving" },
       { name: "National Lifeguard", proof: "lifesaving" },
       { name: "Emergency First Aid Instructor", proof: "lifesaving" },
       { name: "Lifesaving Instructor", proof: "lifesaving" },
       { name: "Swim Instructor", proof: "lifesaving" }
     ] },
-    { group: "AI", issuer: "Anthropic", trophy: "star", items: [
+    { group: "AI", issuer: "Anthropic", logo: { src: "images/logo-anthropic.png", alt: "Anthropic" }, items: [
       { name: "AI Fluency: Framework & Foundations", proof: {
         lead: { src: "images/cert-ai-fluency.jpg", alt: "Anthropic certificate of completion for AI Fluency: Framework & Foundations, presented to Zidan Zuberi", fit: "contain" },
         intro: "Certificate of completion from Anthropic, June 14, 2026.",
@@ -1745,12 +1698,12 @@ window.PROFILE = {
         link: { heading: "Check it yourself", label: "Official credential page", url: "https://verify.skilljar.com/c/oierwxszs6zq" }
       } }
     ] },
-    { group: "Mental Health & Support", trophy: "medal", items: [
-      { name: "The Be There Certificate", issuer: "Born This Way Foundation", proof: {
+    { group: "Mental Health & Support", items: [
+      { name: "The Be There Certificate", issuer: "Born This Way Foundation", logo: { src: "images/logo-bornthisway.png", alt: "Born This Way Foundation" }, proof: {
         lead: { src: "images/be-there-certificate.jpg", alt: "Be There Certificate of completion presented to Zidan Zuberi, dated 07/29/2026", fit: "contain" },
         intro: "Online mental health training from Jack.org and Born This Way Foundation on Be There's 5 Golden Rules: how to recognize when someone may be struggling and help them get the support they need. Completed July 29, 2026."
       } },
-      { name: "Responding to Disclosures of Sexual Violence", issuer: "CREVAWC", proof: {
+      { name: "Responding to Disclosures of Sexual Violence", issuer: "CREVAWC, Western University", logo: { src: "images/logo-western.png", alt: "Western University", pad: true }, proof: {
         lead: { src: "images/cert-rdsv.jpg", alt: "Certificate of participation in Responding to Disclosures of Sexual Violence on University and College Campuses in Ontario, presented to Zidan Zuberi, July 29, 2026", fit: "contain" },
         intro: "Training on responding to disclosures of sexual violence on university and college campuses in Ontario, from Western University's Centre for Research & Education on Violence Against Women & Children (CREVAWC). Completed July 29, 2026.",
         link: { heading: "Check it yourself", label: "Official credential page", url: "https://credsverse.com/credentials/23885e3d-8104-42d9-a4bd-6ed413720a8d" }
@@ -2114,54 +2067,30 @@ window.PROFILE = {
     const certs = $('#cert-wrap');
     buildToolkit(list(P.skills));
 
-    // Certifications: Hall of Fame. One shelf per group, one trophy per certification; each opens its proof in the side panel.
+    // Certifications: one plain card per certification (issuer logo, name, issuer); each opens its proof in the side panel.
     const cl = $('#cert-list');
-    const SHAPES = {
-      cup: '<path class="m" d="M22 10h36v18c0 14-8 24-18 24S22 42 22 28z"/><path class="m-line" d="M22 16h-8c0 11 5 17 10 18M58 16h8c0 11-5 17-10 18"/><path class="m" d="M36 52h8l2 12H34z"/>',
-      star: '<path class="m" d="M40 4l6.6 13.4 14.8 2.2-10.7 10.4 2.5 14.7L40 37.8l-13.2 6.9 2.5-14.7-10.7-10.4 14.8-2.2z"/><path class="m" d="M36 44h8l3 20H33z"/>',
-      medal: '<path class="rib-a" d="M26 2h11l11 28H37z"/><path class="rib-b" d="M54 2H43L32 30h11z"/><circle class="m" cx="40" cy="44" r="18"/><circle class="m-line" cx="40" cy="44" r="12" style="stroke-width:2"/><path class="m-in" d="M40 36.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.4-4.6 2.4.9-5.2-3.8-3.7 5.2-.8z"/><path class="m" d="M37 62h6v2h-6z"/>'
-    };
-    const BASE = '<rect class="m" x="27" y="64" width="26" height="5" rx="1"/><rect class="b" x="21" y="69" width="38" height="13" rx="2"/>';
-    const art = (shape) => { const s = h('span', { class: 'hof__art', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 80 84">${SHAPES[shape] || SHAPES.cup}${BASE}</svg>`; return s; };
-    let d = 0;
-    const trophy = (c, g) => {
-      const by = c.issuer || g.issuer || '';   // the shelf sign already names the group's issuer, so the plaque only shows its own
+    const card = (c, g) => {
+      const by = c.issuer || g.issuer || '';
+      const logo = c.logo || g.logo;
       const url = safeUrl(c.url);
       const proof = typeof c.proof === 'string' ? (P.proofs || {})[c.proof] : c.proof;
-      const kids = [h('span', { class: 'hof__light', 'aria-hidden': 'true' }), art(g.trophy),
-        h('span', { class: 'hof__plaque' }, h('span', { class: 'hof__name', text: c.name }), c.issuer ? h('span', { class: 'hof__by', text: c.issuer }) : null)];
+      const kids = [
+        logo ? h('span', { class: 'cert__logo' + (logo.pad ? ' cert__logo--pad' : ''), 'aria-hidden': 'true' }, h('img', { src: logo.src, alt: '', loading: 'lazy', decoding: 'async' })) : null,
+        h('span', { class: 'cert__text' }, h('span', { class: 'cert__name', text: c.name }), by ? h('span', { class: 'cert__by', text: by }) : null),
+        proof || url ? h('span', { class: 'cert__go', 'aria-hidden': 'true' }, 'Proof', icon('arrow')) : null
+      ];
       let el;
       if (proof) {
-        el = h('button', { class: 'hof__trophy', type: 'button', 'aria-haspopup': 'dialog' }, ...kids);
+        el = h('button', { class: 'cert', type: 'button', 'aria-haspopup': 'dialog' }, ...kids);
         el.addEventListener('click', () => openSheet({ eyebrow: 'Certification', title: c.name, sub: by, ...proof }));
-      } else if (url) el = h('a', { class: 'hof__trophy', ...external(url), 'aria-label': `${c.name} (view credential)` }, ...kids);
-      else el = h('div', { class: 'hof__trophy' }, ...kids);
-      const li = h('li', { class: 'hof__item' }, el); li.style.setProperty('--d', d++); return li;
+      } else if (url) el = h('a', { class: 'cert', ...external(url), 'aria-label': `${c.name} (view credential)` }, ...kids);
+      else el = h('div', { class: 'cert' }, ...kids);
+      return h('li', {}, el);
     };
-    const total = list(P.certifications).reduce((k, g) => k + list(g.items).length, 0);
-    const defs = h('span', { 'aria-hidden': 'true' });
-    defs.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>'
-      + '<linearGradient id="hof-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4f0a"/><stop offset=".28" stop-color="#e9b84a"/><stop offset=".48" stop-color="#fff4c8"/><stop offset=".7" stop-color="#e0a93a"/><stop offset="1" stop-color="#6e4608"/></linearGradient>'
-      + '<linearGradient id="hof-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3632"/><stop offset="1" stop-color="#121110"/></linearGradient>'
-      + '</defs></svg>';
-    const hall = h('div', { class: 'hof' }, defs,
-      h('div', { class: 'hof__marquee' },
-        h('p', { class: 'hof__title', text: 'Hall of Fame' }), h('span', { class: 'hof__rule', 'aria-hidden': 'true' }),
-        h('span', { class: 'hof__note', text: `${total} on display. Pick a trophy to see the proof.` })),
-      h('div', { class: 'hof__wings' }, list(P.certifications).map((g) => {
-        const wing = h('section', { class: 'hof__wing', 'aria-label': g.group },
-          h('h4', { class: 'hof__sign' }, h('span', { text: g.group }), g.issuer ? h('span', { class: 'hof__sign-by', text: g.issuer }) : null),
-          h('ul', { class: 'hof__shelf' }, list(g.items).map((c) => trophy(c, g))));
-        wing.style.setProperty('--k', Math.max(1, list(g.items).length));
-        return wing;
-      })));
-    cl.append(hall);
-    // lights come on one by one the first time the hall is on screen
-    if (reduceMotion || !('IntersectionObserver' in window)) hall.classList.add('is-lit');
-    else {
-      const lit = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { hall.classList.add('is-lit'); lit.disconnect(); } }, { threshold: 0.2 });
-      lit.observe(hall);
-    }
+    cl.append(h('div', { class: 'certs' }, list(P.certifications).map((g) =>
+      h('section', { class: 'certs__group', 'aria-label': g.group },
+        h('h4', { class: 'certs__label' }, g.group + ' ', h('span', { text: '· ' + list(g.items).length })),
+        h('ul', { class: 'certs__list' }, list(g.items).map((c) => card(c, g)))))));
     certs.hidden = !list(P.certifications).length;
   }
 
