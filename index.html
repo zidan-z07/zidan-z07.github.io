@@ -904,31 +904,50 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .cert-groups { display: grid; gap: 18px; margin-top: 4px; }
 .cert-group__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; font-weight: 600; font-size: 1rem; color: var(--ink); }
 .cert-group__issuer { font-weight: 500; font-size: .875rem; color: var(--muted); }
-/* Certifications: plain cards. Issuer logo on a white tile, name, issuer, and a quiet "Proof" link that opens the record in the side panel. */
-.certs { display: grid; gap: 22px; }
-.certs__group { display: grid; gap: 10px; }
-.certs__label { margin: 0; font-family: var(--font-mono); font-size: var(--label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.certs__label span { font-weight: 400; opacity: .7; }
-.certs__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
-.certs__list > li { display: flex; }
-.cert {
-  flex: 1; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: inherit; font: inherit; text-align: left; text-decoration: none;
-  transition: border-color .2s var(--ease), transform .2s var(--ease);
+/* Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs from a rail on a strap printed with the issuer's name; drag or brush it and it swings. The badge itself is white plastic in both themes. */
+.lny__note { margin: 0 0 4px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lny { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; min-height: 200px; }
+.lny__rail { position: absolute; left: 0; right: 0; height: 6px; border-radius: 3px; z-index: 3; background: linear-gradient(#dfe4e3, #87908f); box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
+.lny__ring { position: absolute; z-index: 4; width: 14px; height: 14px; margin: -4px 0 0 -7px; border-radius: 50%; border: 3px solid #a3abaa; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.lny__straps { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.lny__band { fill: none; stroke-width: 13; stroke-linecap: butt; stroke-linejoin: round; }
+.lny__print { font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; letter-spacing: .18em; dominant-baseline: central; }
+.lny__badge { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 50% 0; will-change: transform; visibility: hidden; }
+.lny.is-fine .lny__badge { cursor: grab; touch-action: none; }
+.lny__badge.is-grab { cursor: grabbing; z-index: 5; }
+.lny__clip { position: relative; z-index: 1; display: block; width: 22px; height: 16px; margin: 0 auto -5px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #858d8c, #eef2f1 45%, #747c7b); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.lny__card {
+  position: relative; width: var(--cw, 236px); display: grid; gap: 12px; padding: 20px 16px 14px; border-radius: 14px; border-top: 6px solid var(--strap);
+  background: #fbfaf7; color: #15191a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 6px rgba(0, 0, 0, .18), 0 22px 34px -18px rgba(0, 0, 0, .6);
 }
-button.cert, a.cert { cursor: pointer; }
-.cert__logo { width: 44px; height: 44px; border-radius: 10px; background: #fff; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
-.cert__logo img { width: 100%; height: 100%; object-fit: contain; }
-.cert__logo--pad img { width: 30px; height: 30px; }
-.cert__text { display: grid; gap: 2px; min-width: 0; }
-.cert__name { font-weight: 600; font-size: .95rem; line-height: 1.25; color: var(--ink); }
-.cert__by { font-size: .8125rem; color: var(--muted); }
-.cert__go { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); transition: color .2s var(--ease); }
-.cert__go svg { width: 14px; height: 14px; }
-.cert:hover, .cert:focus-visible { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateY(-1px); }
-.cert:hover .cert__go, .cert:focus-visible .cert__go { color: var(--accent); }
-.cert:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .cert { transition: none; } .cert:hover, .cert:focus-visible { transform: none; } }
+.lny__slot { position: absolute; top: 7px; left: 50%; width: 36px; height: 6px; margin-left: -18px; border-radius: 3px; background: #dcd8d0; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); }
+.lny__head { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; }
+.lny__logo { width: 48px; height: 48px; border-radius: 11px; background: #fff; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.lny__logo img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.lny__logo--pad img { width: 32px; height: 32px; }
+.lny__issuer { display: block; font-weight: 700; font-size: .9rem; line-height: 1.2; }
+.lny__group { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: #616a6c; }
+.lny__list { list-style: none; margin: 0; padding: 0; border-top: 1px dashed #cdc9c0; }
+.lny__item {
+  width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; margin: 0;
+  background: none; border: 0; border-bottom: 1px solid #ebe8e1; color: inherit; font: inherit; font-size: .85rem; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer;
+}
+.lny__item svg { width: 13px; height: 13px; flex: none; color: #8a9294; transition: color .2s var(--ease), transform .2s var(--ease); }
+.lny__item:hover, .lny__item:focus-visible { color: #ad3d0b; }
+.lny__item:hover svg, .lny__item:focus-visible svg { color: #ad3d0b; transform: translate(2px, -2px); }
+.lny__item:focus-visible { outline: 2px solid #ad3d0b; outline-offset: 2px; border-radius: 4px; }
+.lny__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: #616a6c; }
+.lny__bars { width: 52px; height: 14px; flex: none; opacity: .7; background: repeating-linear-gradient(90deg, #15191a 0 1px, transparent 1px 3px, #15191a 3px 5px, transparent 5px 6px, #15191a 6px 7px, transparent 7px 10px); }
+@media (max-width: 520px) {
+  .lny__card { padding: 18px 12px 12px; gap: 10px; }
+  .lny__head { grid-template-columns: 36px minmax(0, 1fr); gap: 9px; }
+  .lny__logo { width: 36px; height: 36px; border-radius: 9px; }
+  .lny__logo--pad img { width: 24px; height: 24px; }
+  .lny__issuer { font-size: .8rem; }
+  .lny__item { font-size: .78rem; padding: 7px 0; }
+  .lny__bars { display: none; }
+}
 
 .badge--link {
   color: var(--ink); text-decoration: none; cursor: pointer; font-family: inherit; line-height: inherit; text-align: left;
@@ -1679,14 +1698,14 @@ window.PROFILE = {
   },
 
   certifications: [                                // grouped; every one opens a preview in the side panel
-    { group: "First Aid & Safety", issuer: "Lifesaving Society", logo: { src: "images/logo-lifesaving.png", alt: "Lifesaving Society" }, items: [
+    { group: "First Aid & Safety", issuer: "Lifesaving Society", logo: { src: "images/logo-lifesaving.png", alt: "Lifesaving Society" }, strap: "#1f5fae", items: [
       { name: "Standard First Aid with CPR‑C", proof: "lifesaving" },
       { name: "National Lifeguard", proof: "lifesaving" },
       { name: "Emergency First Aid Instructor", proof: "lifesaving" },
       { name: "Lifesaving Instructor", proof: "lifesaving" },
       { name: "Swim Instructor", proof: "lifesaving" }
     ] },
-    { group: "AI", issuer: "Anthropic", logo: { src: "images/logo-anthropic.png", alt: "Anthropic" }, items: [
+    { group: "AI", issuer: "Anthropic", logo: { src: "images/logo-anthropic.png", alt: "Anthropic" }, strap: "#c96442", items: [
       { name: "AI Fluency: Framework & Foundations", proof: {
         lead: { src: "images/cert-ai-fluency.jpg", alt: "Anthropic certificate of completion for AI Fluency: Framework & Foundations, presented to Zidan Zuberi", fit: "contain" },
         intro: "Certificate of completion from Anthropic, June 14, 2026.",
@@ -1699,11 +1718,11 @@ window.PROFILE = {
       } }
     ] },
     { group: "Mental Health & Support", items: [
-      { name: "The Be There Certificate", issuer: "Born This Way Foundation", logo: { src: "images/logo-bornthisway.png", alt: "Born This Way Foundation" }, proof: {
+      { name: "The Be There Certificate", issuer: "Born This Way Foundation", logo: { src: "images/logo-bornthisway.png", alt: "Born This Way Foundation" }, strap: "#e8e4da", strapInk: "#15191a", proof: {
         lead: { src: "images/be-there-certificate.jpg", alt: "Be There Certificate of completion presented to Zidan Zuberi, dated 07/29/2026", fit: "contain" },
         intro: "Online mental health training from Jack.org and Born This Way Foundation on Be There's 5 Golden Rules: how to recognize when someone may be struggling and help them get the support they need. Completed July 29, 2026."
       } },
-      { name: "Responding to Disclosures of Sexual Violence", issuer: "CREVAWC, Western University", logo: { src: "images/logo-western.png", alt: "Western University", pad: true }, proof: {
+      { name: "Responding to Disclosures of Sexual Violence", issuer: "CREVAWC, Western University", logo: { src: "images/logo-western.png", alt: "Western University", pad: true }, strap: "#4f2683", proof: {
         lead: { src: "images/cert-rdsv.jpg", alt: "Certificate of participation in Responding to Disclosures of Sexual Violence on University and College Campuses in Ontario, presented to Zidan Zuberi, July 29, 2026", fit: "contain" },
         intro: "Training on responding to disclosures of sexual violence on university and college campuses in Ontario, from Western University's Centre for Research & Education on Violence Against Women & Children (CREVAWC). Completed July 29, 2026.",
         link: { heading: "Check it yourself", label: "Official credential page", url: "https://credsverse.com/credentials/23885e3d-8104-42d9-a4bd-6ed413720a8d" }
@@ -2067,30 +2086,206 @@ window.PROFILE = {
     const certs = $('#cert-wrap');
     buildToolkit(list(P.skills));
 
-    // Certifications: one plain card per certification (issuer logo, name, issuer); each opens its proof in the side panel.
+    // Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs from a rail on a
+    // rope (verlet points), swings when dragged or brushed with the mouse, and drops in the first time it scrolls into view.
+    // Every certification line on a badge opens its proof in the side panel.
     const cl = $('#cert-list');
-    const card = (c, g) => {
+    const groups = [];
+    list(P.certifications).forEach((g) => list(g.items).forEach((c) => {
       const by = c.issuer || g.issuer || '';
-      const logo = c.logo || g.logo;
-      const url = safeUrl(c.url);
-      const proof = typeof c.proof === 'string' ? (P.proofs || {})[c.proof] : c.proof;
-      const kids = [
-        logo ? h('span', { class: 'cert__logo' + (logo.pad ? ' cert__logo--pad' : ''), 'aria-hidden': 'true' }, h('img', { src: logo.src, alt: '', loading: 'lazy', decoding: 'async' })) : null,
-        h('span', { class: 'cert__text' }, h('span', { class: 'cert__name', text: c.name }), by ? h('span', { class: 'cert__by', text: by }) : null),
-        proof || url ? h('span', { class: 'cert__go', 'aria-hidden': 'true' }, 'Proof', icon('arrow')) : null
-      ];
-      let el;
-      if (proof) {
-        el = h('button', { class: 'cert', type: 'button', 'aria-haspopup': 'dialog' }, ...kids);
-        el.addEventListener('click', () => openSheet({ eyebrow: 'Certification', title: c.name, sub: by, ...proof }));
-      } else if (url) el = h('a', { class: 'cert', ...external(url), 'aria-label': `${c.name} (view credential)` }, ...kids);
-      else el = h('div', { class: 'cert' }, ...kids);
-      return h('li', {}, el);
+      let b = groups.find((x) => x.by === by);
+      if (!b) groups.push(b = { by, logo: c.logo || g.logo, strap: c.strap || g.strap || '#4a5a60', ink: c.strapInk || g.strapInk || '#ffffff', group: g.group, items: [] });
+      b.items.push(c);
+    }));
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const note = h('p', { class: 'lny__note', text: fine ? 'Grab a badge and swing it. Pick a line to see the proof.' : 'Tap a line to see the proof.' });
+    const box = h('div', { class: 'lny' + (fine ? ' is-fine' : '') });
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'lny__straps'); svg.setAttribute('aria-hidden', 'true');
+    box.append(svg);
+    const N = 10;
+    const B = groups.map((b, i) => {
+      const items = b.items.map((c) => {
+        const proof = typeof c.proof === 'string' ? (P.proofs || {})[c.proof] : c.proof;
+        const url = safeUrl(c.url);
+        const kids = [h('span', { text: c.name }), proof || url ? icon('arrow') : null];
+        let el;
+        if (proof) {
+          el = h('button', { class: 'lny__item', type: 'button', 'aria-haspopup': 'dialog' }, ...kids);
+          el.addEventListener('click', () => openSheet({ eyebrow: 'Certification', title: c.name, sub: b.by, ...proof }));
+        } else if (url) el = h('a', { class: 'lny__item', ...external(url) }, ...kids);
+        else el = h('span', { class: 'lny__item' }, ...kids);
+        return h('li', {}, el);
+      });
+      const logo = b.logo ? h('span', { class: 'lny__logo' + (b.logo.pad ? ' lny__logo--pad' : ''), 'aria-hidden': 'true' },
+        h('img', { src: b.logo.src, alt: '', draggable: 'false', decoding: 'async' })) : null;
+      const card = h('div', { class: 'lny__card' },
+        h('span', { class: 'lny__slot', 'aria-hidden': 'true' }),
+        h('div', { class: 'lny__head' }, logo, h('div', {}, h('span', { class: 'lny__issuer', text: b.by }), h('span', { class: 'lny__group', text: b.group }))),
+        h('ul', { class: 'lny__list' }, items),
+        h('div', { class: 'lny__foot' }, h('span', { text: 'Zidan Zuberi' }), h('span', { class: 'lny__bars', 'aria-hidden': 'true' })));
+      const el = h('section', { class: 'lny__badge', 'aria-label': `${b.by} certifications` }, h('span', { class: 'lny__clip', 'aria-hidden': 'true' }), card);
+      el.style.setProperty('--strap', b.strap);
+      box.append(el);
+      const id = `lny-strap-${i}`;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('id', id); path.setAttribute('class', 'lny__band'); path.setAttribute('stroke', b.strap);
+      const text = document.createElementNS(NS, 'text');
+      text.setAttribute('class', 'lny__print'); text.setAttribute('fill', b.ink);
+      const tp = document.createElementNS(NS, 'textPath');
+      tp.setAttribute('href', `#${id}`); tp.setAttribute('startOffset', '12');
+      tp.textContent = `${b.by.toUpperCase()}  •  `.repeat(10);
+      text.append(tp); svg.append(path, text);
+      return { el, path, text, pts: [], L: 100, w: 0, h: 0, ax: 0, ay: 0, rot: 0, rv: 0, yaw: 0, dir: i % 2 ? 1 : -1, shown: false };
+    });
+    cl.append(note, box);
+
+    let rails = [];
+    const hang = (o) => { o.pts = Array.from({ length: N + 1 }, (_, k) => { const y = o.ay + o.L * k / N; return { x: o.ax, y, px: o.ax, py: y }; }); o.rot = o.rv = o.yaw = 0; };
+    const raise = (o) => {   // rope flipped up above the rail, so the badge falls through and swings
+      const seg = o.L / N;
+      o.pts = Array.from({ length: N + 1 }, (_, k) => { const x = o.ax + o.dir * k * seg * .35, y = o.ay - k * seg * .93; return { x, y, px: x, py: y }; });
+      o.rot = o.dir * 2.4; o.rv = 0;
     };
-    cl.append(h('div', { class: 'certs' }, list(P.certifications).map((g) =>
-      h('section', { class: 'certs__group', 'aria-label': g.group },
-        h('h4', { class: 'certs__label' }, g.group + ' ', h('span', { text: '· ' + list(g.items).length })),
-        h('ul', { class: 'certs__list' }, list(g.items).map((c) => card(c, g)))))));
+    const layout = () => {
+      const W = box.clientWidth;
+      const cols = W >= 860 ? Math.min(4, B.length) : 2;
+      const GAP = cols === 2 ? 12 : 24;
+      box.style.setProperty('--cw', Math.min(240, Math.floor((W - GAP * (cols + 1)) / cols)) + 'px');
+      B.forEach((o) => { o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; });
+      rails.forEach((r) => r.remove()); rails = [];
+      let top = 8;
+      for (let r = 0; r * cols < B.length; r++) {
+        const row = B.slice(r * cols, r * cols + cols);
+        const tallest = Math.max(...row.map((o) => o.h));
+        const base = cols === 2 ? 44 : 64;
+        const rail = h('span', { class: 'lny__rail', 'aria-hidden': 'true' }); rail.style.top = `${top}px`; rails.push(rail);
+        let bottom = 0;
+        row.forEach((o, k) => {
+          o.ax = W * (k + .5) / cols; o.ay = top + 3;
+          o.L = base + (tallest - o.h) * .5 + (k % 2 ? 16 : 0);
+          bottom = Math.max(bottom, o.L + o.h);
+          const ring = h('span', { class: 'lny__ring', 'aria-hidden': 'true' }); ring.style.left = `${o.ax}px`; ring.style.top = `${o.ay}px`; rails.push(ring);
+          hang(o);
+        });
+        top += bottom + (cols === 2 ? 34 : 48);
+      }
+      box.append(...rails);
+      box.style.height = `${top}px`;
+      B.forEach(draw);
+    };
+
+    let grab = null;   // { o, dx, dy, tx, ty, moved }
+    const G = 2600, DAMP = .988, STEP = 1 / 120;
+    const physics = (o) => {
+      const p = o.pts, seg = o.L / N, held = grab && grab.o === o;
+      for (let k = 1; k <= N; k++) {
+        const q = p[k];
+        if (held && k === N) { q.px = q.x; q.py = q.y; q.x = grab.tx; q.y = grab.ty; continue; }
+        const vx = (q.x - q.px) * DAMP, vy = (q.y - q.py) * DAMP;
+        q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + G * STEP * STEP;
+      }
+      for (let it = 0; it < 16; it++) {
+        for (let k = 0; k < N; k++) {
+          const a = p[k], c = p[k + 1];
+          const wa = k === 0 ? 0 : 1, wc = k + 1 === N ? (held ? 0 : .35) : 1;
+          if (!wa && !wc) continue;
+          const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+          if (d <= seg) continue;   // a strap goes slack, it never pushes
+          const f = (d - seg) / d / (wa + wc);
+          a.x += dx * f * wa; a.y += dy * f * wa; c.x -= dx * f * wc; c.y -= dy * f * wc;
+        }
+      }
+      const e = p[N], f = p[N - 2];
+      const target = Math.max(-1.25, Math.min(1.25, -Math.atan2(e.x - f.x, e.y - f.y)));
+      o.rv = o.rv * .86 + (target - o.rot) * .09;
+      o.rot += o.rv;
+      o.yaw += (Math.max(-22, Math.min(22, (e.x - e.px) * 1.4)) - o.yaw) * .12;
+    };
+    const draw = (o) => {
+      if (!o.shown) { o.path.setAttribute('d', ''); return; }
+      const p = o.pts, e = p[N];
+      let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+      for (let k = 1; k < N; k++) {
+        const mx = (p[k].x + p[k + 1].x) / 2, my = (p[k].y + p[k + 1].y) / 2;
+        d += ` Q${p[k].x.toFixed(1)} ${p[k].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+      }
+      d += ` L${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+      o.path.setAttribute('d', d);
+      o.el.style.transform = `translate3d(${(e.x - o.w / 2).toFixed(1)}px, ${(e.y - 4).toFixed(1)}px, 0) rotate(${o.rot.toFixed(4)}rad) perspective(900px) rotateY(${o.yaw.toFixed(2)}deg)`;
+    };
+
+    let raf = 0, last = 0, acc = 0, quiet = 0, onScreen = false;
+    const frame = (t) => {
+      raf = 0;
+      const dt = last ? Math.min(.05, (t - last) / 1000) : STEP; last = t; acc += dt;
+      while (acc >= STEP) { acc -= STEP; B.forEach((o) => { if (o.shown) physics(o); }); }
+      let energy = 0;
+      B.forEach((o) => { if (!o.shown) return; const e = o.pts[N]; energy += Math.abs(e.x - e.px) + Math.abs(e.y - e.py) + Math.abs(o.rv) * 40; draw(o); });
+      quiet = grab || energy > .03 * B.length ? 0 : quiet + dt;
+      if (onScreen && quiet < .8) raf = requestAnimationFrame(frame); else last = 0;
+    };
+    const wake = () => { quiet = 0; if (!raf && !reduceMotion && onScreen) raf = requestAnimationFrame(frame); };
+
+    layout();
+    let lastW = box.clientWidth;
+    addEventListener('resize', () => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; layout(); } }, { passive: true });
+
+    const show = (o) => { o.shown = true; o.el.style.visibility = 'visible'; };
+    if (reduceMotion || !('IntersectionObserver' in window)) { B.forEach((o) => { show(o); draw(o); }); }
+    else {
+      new IntersectionObserver((ents) => { onScreen = ents.some((e) => e.isIntersecting); if (onScreen) wake(); }).observe(box);
+      const drop = new IntersectionObserver((ents) => {
+        if (!ents.some((e) => e.isIntersecting)) return;
+        drop.disconnect();
+        B.forEach((o, i) => setTimeout(() => { raise(o); show(o); wake(); }, 120 + i * 160));
+      }, { threshold: .25 });
+      drop.observe(box);
+
+      const local = (ev) => { const r = box.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+      if (fine) {
+        box.addEventListener('pointerdown', (ev) => {
+          const el = ev.target.closest('.lny__badge'); if (!el || ev.button !== 0) return;
+          const o = B.find((x) => x.el === el); if (!o || !o.shown) return;
+          const [x, y] = local(ev), e = o.pts[N];
+          grab = { o, dx: x - e.x, dy: y - e.y, tx: e.x, ty: e.y, sx: x, sy: y, moved: false };
+          ev.preventDefault();
+        });
+        addEventListener('pointermove', (ev) => {
+          if (!grab) return;
+          const [x, y] = local(ev), o = grab.o;
+          if (!grab.moved && Math.hypot(x - grab.sx, y - grab.sy) > 5) { grab.moved = true; o.el.classList.add('is-grab'); }
+          let tx = x - grab.dx, ty = y - grab.dy;
+          const vx = tx - o.ax, vy = ty - o.ay, d = Math.hypot(vx, vy), max = o.L * 1.02;
+          if (d > max) { tx = o.ax + vx / d * max; ty = o.ay + vy / d * max; }
+          grab.tx = tx; grab.ty = ty; wake();
+        });
+        const letGo = () => {
+          if (!grab) return;
+          const o = grab.o, e = o.pts[N];
+          const vx = e.x - e.px, vy = e.y - e.py, v = Math.hypot(vx, vy), cap = 26;
+          if (v > cap) { e.px = e.x - vx / v * cap; e.py = e.y - vy / v * cap; }
+          o.el.classList.remove('is-grab');
+          if (grab.moved) box.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
+          grab = null; wake();
+        };
+        addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+        box.addEventListener('pointermove', (ev) => {   // brushing past a badge nudges it
+          if (grab) return;
+          const el = ev.target.closest('.lny__badge'); if (!el) return;
+          const o = B.find((x) => x.el === el); if (!o || !o.shown) return;
+          const e = o.pts[N]; e.px -= Math.max(-6, Math.min(6, ev.movementX * .22)); wake();
+        });
+      } else {
+        let sy = scrollY;   // on touch screens, scrolling gives the badges a little swing
+        addEventListener('scroll', () => {
+          const dy = scrollY - sy; sy = scrollY; if (!onScreen) return;
+          B.forEach((o) => { if (o.shown) o.pts[N].px += Math.max(-30, Math.min(30, dy)) * .05 * o.dir; });
+          wake();
+        }, { passive: true });
+      }
+    }
     certs.hidden = !list(P.certifications).length;
   }
 
