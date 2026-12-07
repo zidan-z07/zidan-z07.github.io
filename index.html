@@ -635,6 +635,7 @@ a.yc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px;
   box-shadow: 0 12px 26px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .08);
   transform: rotate(2deg); transition: transform .45s var(--ease);
 }
+.yc-row:nth-child(odd) .yc-show { transform: rotate(-2deg); }   /* alternate the tilt so stacked frames look hand-placed */
 a.yc-row:hover .yc-show { transform: rotate(0deg) scale(1.03); }
 .yc-show__in { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; background: #111; }
 .yc-show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.1s var(--ease); }
@@ -1691,7 +1692,13 @@ window.PROFILE = {
       orgUrl: "https://www.linkedin.com/company/hcs-mcmaster/",
       badge: "Welcome Week 2026",
       mark: "RL", tone: "orange", kind: "Residence life",
-      description: "Helped first-years move in and settle into residence during move-in weekend and Welcome Week."
+      description: "Helped first-years move in and settle into residence during move-in weekend and Welcome Week.",
+      photos: [
+        { src: "images/res-mkw.jpg", alt: "Zidan in painted coveralls holding a stack of MKW Monkeys signs" },
+        { src: "images/res-games.jpg", alt: "Zidan running a game for first-years around a ping pong table" },
+        { src: "images/res-crowd.jpg", alt: "A huge crowd of first-years sitting on the grass at a Welcome Week night event" },
+        { src: "images/res-coveralls.jpg", alt: "First-years in hand-painted purple coveralls standing in a circle" }
+      ]
     }
   ],
 
