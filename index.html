@@ -904,17 +904,15 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .cert-groups { display: grid; gap: 18px; margin-top: 4px; }
 .cert-group__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; font-weight: 600; font-size: 1rem; color: var(--ink); }
 .cert-group__issuer { font-weight: 500; font-size: .875rem; color: var(--muted); }
-/* Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs from a rail on a strap printed with the issuer's name; drag or brush it and it swings. The badge itself is white plastic in both themes. */
+/* Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs still from a rail on a strap printed with the issuer's name. The badge itself is white plastic in both themes. */
 .lny__note { margin: 0 0 4px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.lny { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; min-height: 200px; }
+.lny { position: relative; overflow: hidden; min-height: 200px; }
 .lny__rail { position: absolute; left: 0; right: 0; height: 6px; border-radius: 3px; z-index: 3; background: linear-gradient(#dfe4e3, #87908f); box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
 .lny__ring { position: absolute; z-index: 4; width: 14px; height: 14px; margin: -4px 0 0 -7px; border-radius: 50%; border: 3px solid #a3abaa; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .lny__straps { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
 .lny__band { fill: none; stroke-width: 13; stroke-linecap: butt; stroke-linejoin: round; }
 .lny__print { font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; letter-spacing: .18em; dominant-baseline: central; }
-.lny__badge { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 50% 0; will-change: transform; visibility: hidden; }
-.lny.is-fine .lny__badge { cursor: grab; touch-action: none; }
-.lny__badge.is-grab { cursor: grabbing; z-index: 5; }
+.lny__badge { position: absolute; left: 0; top: 0; z-index: 2; }
 .lny__clip { position: relative; z-index: 1; display: block; width: 22px; height: 16px; margin: 0 auto -5px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #858d8c, #eef2f1 45%, #747c7b); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
 .lny__card {
   position: relative; width: var(--cw, 236px); display: grid; gap: 12px; padding: 20px 16px 14px; border-radius: 14px; border-top: 6px solid var(--strap);
@@ -2086,8 +2084,8 @@ window.PROFILE = {
     const certs = $('#cert-wrap');
     buildToolkit(list(P.skills));
 
-    // Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs from a rail on a
-    // rope (verlet points), swings when dragged or brushed with the mouse, and drops in the first time it scrolls into view.
+    // Certifications: lanyard badges, one per issuer (idea from Vercel's Ship '24 event badge). Each badge hangs still from a rail
+    // on a strap printed with the issuer's name. Zidan found the swinging version too much, so nothing moves.
     // Every certification line on a badge opens its proof in the side panel.
     const cl = $('#cert-list');
     const groups = [];
@@ -2097,14 +2095,12 @@ window.PROFILE = {
       if (!b) groups.push(b = { by, logo: c.logo || g.logo, strap: c.strap || g.strap || '#4a5a60', ink: c.strapInk || g.strapInk || '#ffffff', group: g.group, items: [] });
       b.items.push(c);
     }));
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const note = h('p', { class: 'lny__note', text: fine ? 'Grab a badge and swing it. Pick a line to see the proof.' : 'Tap a line to see the proof.' });
-    const box = h('div', { class: 'lny' + (fine ? ' is-fine' : '') });
+    const note = h('p', { class: 'lny__note', text: 'Pick a line to see the proof.' });
+    const box = h('div', { class: 'lny' });
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'lny__straps'); svg.setAttribute('aria-hidden', 'true');
     box.append(svg);
-    const N = 10;
     const B = groups.map((b, i) => {
       const items = b.items.map((c) => {
         const proof = typeof c.proof === 'string' ? (P.proofs || {})[c.proof] : c.proof;
@@ -2137,17 +2133,11 @@ window.PROFILE = {
       tp.setAttribute('href', `#${id}`); tp.setAttribute('startOffset', '12');
       tp.textContent = `${b.by.toUpperCase()}  •  `.repeat(10);
       text.append(tp); svg.append(path, text);
-      return { el, path, text, pts: [], L: 100, w: 0, h: 0, ax: 0, ay: 0, rot: 0, rv: 0, yaw: 0, dir: i % 2 ? 1 : -1, shown: false };
+      return { el, path, text, L: 100, w: 0, h: 0, ax: 0, ay: 0 };
     });
     cl.append(note, box);
 
     let rails = [];
-    const hang = (o) => { o.pts = Array.from({ length: N + 1 }, (_, k) => { const y = o.ay + o.L * k / N; return { x: o.ax, y, px: o.ax, py: y }; }); o.rot = o.rv = o.yaw = 0; };
-    const raise = (o) => {   // rope flipped up above the rail, so the badge falls through and swings
-      const seg = o.L / N;
-      o.pts = Array.from({ length: N + 1 }, (_, k) => { const x = o.ax + o.dir * k * seg * .35, y = o.ay - k * seg * .93; return { x, y, px: x, py: y }; });
-      o.rot = o.dir * 2.4; o.rv = 0;
-    };
     const layout = () => {
       const W = box.clientWidth;
       const cols = W >= 860 ? Math.min(4, B.length) : 2;
@@ -2167,125 +2157,21 @@ window.PROFILE = {
           o.L = base + (tallest - o.h) * .5 + (k % 2 ? 16 : 0);
           bottom = Math.max(bottom, o.L + o.h);
           const ring = h('span', { class: 'lny__ring', 'aria-hidden': 'true' }); ring.style.left = `${o.ax}px`; ring.style.top = `${o.ay}px`; rails.push(ring);
-          hang(o);
         });
-        top += bottom + (cols === 2 ? 34 : 48);
+        top += bottom + (cols === 2 ? 28 : 32);
       }
       box.append(...rails);
       box.style.height = `${top}px`;
       B.forEach(draw);
     };
 
-    let grab = null;   // { o, dx, dy, tx, ty, moved }
-    const G = 2600, DAMP = .988, STEP = 1 / 120;
-    const physics = (o) => {
-      const p = o.pts, seg = o.L / N, held = grab && grab.o === o;
-      for (let k = 1; k <= N; k++) {
-        const q = p[k];
-        if (held && k === N) { q.px = q.x; q.py = q.y; q.x = grab.tx; q.y = grab.ty; continue; }
-        const vx = (q.x - q.px) * DAMP, vy = (q.y - q.py) * DAMP;
-        q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + G * STEP * STEP;
-      }
-      for (let it = 0; it < 16; it++) {
-        for (let k = 0; k < N; k++) {
-          const a = p[k], c = p[k + 1];
-          const wa = k === 0 ? 0 : 1, wc = k + 1 === N ? (held ? 0 : .35) : 1;
-          if (!wa && !wc) continue;
-          const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
-          if (d <= seg) continue;   // a strap goes slack, it never pushes
-          const f = (d - seg) / d / (wa + wc);
-          a.x += dx * f * wa; a.y += dy * f * wa; c.x -= dx * f * wc; c.y -= dy * f * wc;
-        }
-      }
-      const e = p[N], f = p[N - 2];
-      const target = Math.max(-1.25, Math.min(1.25, -Math.atan2(e.x - f.x, e.y - f.y)));
-      o.rv = o.rv * .86 + (target - o.rot) * .09;
-      o.rot += o.rv;
-      o.yaw += (Math.max(-22, Math.min(22, (e.x - e.px) * 1.4)) - o.yaw) * .12;
+    const draw = (o) => {   // straight strap from the ring to the clip; the badge hangs still
+      o.path.setAttribute('d', `M${o.ax.toFixed(1)} ${o.ay.toFixed(1)} L${o.ax.toFixed(1)} ${(o.ay + o.L).toFixed(1)}`);
+      o.el.style.transform = `translate(${(o.ax - o.w / 2).toFixed(1)}px, ${(o.ay + o.L - 4).toFixed(1)}px)`;
     };
-    const draw = (o) => {
-      if (!o.shown) { o.path.setAttribute('d', ''); return; }
-      const p = o.pts, e = p[N];
-      let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
-      for (let k = 1; k < N; k++) {
-        const mx = (p[k].x + p[k + 1].x) / 2, my = (p[k].y + p[k + 1].y) / 2;
-        d += ` Q${p[k].x.toFixed(1)} ${p[k].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-      }
-      d += ` L${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
-      o.path.setAttribute('d', d);
-      o.el.style.transform = `translate3d(${(e.x - o.w / 2).toFixed(1)}px, ${(e.y - 4).toFixed(1)}px, 0) rotate(${o.rot.toFixed(4)}rad) perspective(900px) rotateY(${o.yaw.toFixed(2)}deg)`;
-    };
-
-    let raf = 0, last = 0, acc = 0, quiet = 0, onScreen = false;
-    const frame = (t) => {
-      raf = 0;
-      const dt = last ? Math.min(.05, (t - last) / 1000) : STEP; last = t; acc += dt;
-      while (acc >= STEP) { acc -= STEP; B.forEach((o) => { if (o.shown) physics(o); }); }
-      let energy = 0;
-      B.forEach((o) => { if (!o.shown) return; const e = o.pts[N]; energy += Math.abs(e.x - e.px) + Math.abs(e.y - e.py) + Math.abs(o.rv) * 40; draw(o); });
-      quiet = grab || energy > .03 * B.length ? 0 : quiet + dt;
-      if (onScreen && quiet < .8) raf = requestAnimationFrame(frame); else last = 0;
-    };
-    const wake = () => { quiet = 0; if (!raf && !reduceMotion && onScreen) raf = requestAnimationFrame(frame); };
-
     layout();
     let lastW = box.clientWidth;
     addEventListener('resize', () => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; layout(); } }, { passive: true });
-
-    const show = (o) => { o.shown = true; o.el.style.visibility = 'visible'; };
-    if (reduceMotion || !('IntersectionObserver' in window)) { B.forEach((o) => { show(o); draw(o); }); }
-    else {
-      new IntersectionObserver((ents) => { onScreen = ents.some((e) => e.isIntersecting); if (onScreen) wake(); }).observe(box);
-      const drop = new IntersectionObserver((ents) => {
-        if (!ents.some((e) => e.isIntersecting)) return;
-        drop.disconnect();
-        B.forEach((o, i) => setTimeout(() => { raise(o); show(o); wake(); }, 120 + i * 160));
-      }, { threshold: .25 });
-      drop.observe(box);
-
-      const local = (ev) => { const r = box.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-      if (fine) {
-        box.addEventListener('pointerdown', (ev) => {
-          const el = ev.target.closest('.lny__badge'); if (!el || ev.button !== 0) return;
-          const o = B.find((x) => x.el === el); if (!o || !o.shown) return;
-          const [x, y] = local(ev), e = o.pts[N];
-          grab = { o, dx: x - e.x, dy: y - e.y, tx: e.x, ty: e.y, sx: x, sy: y, moved: false };
-          ev.preventDefault();
-        });
-        addEventListener('pointermove', (ev) => {
-          if (!grab) return;
-          const [x, y] = local(ev), o = grab.o;
-          if (!grab.moved && Math.hypot(x - grab.sx, y - grab.sy) > 5) { grab.moved = true; o.el.classList.add('is-grab'); }
-          let tx = x - grab.dx, ty = y - grab.dy;
-          const vx = tx - o.ax, vy = ty - o.ay, d = Math.hypot(vx, vy), max = o.L * 1.02;
-          if (d > max) { tx = o.ax + vx / d * max; ty = o.ay + vy / d * max; }
-          grab.tx = tx; grab.ty = ty; wake();
-        });
-        const letGo = () => {
-          if (!grab) return;
-          const o = grab.o, e = o.pts[N];
-          const vx = e.x - e.px, vy = e.y - e.py, v = Math.hypot(vx, vy), cap = 26;
-          if (v > cap) { e.px = e.x - vx / v * cap; e.py = e.y - vy / v * cap; }
-          o.el.classList.remove('is-grab');
-          if (grab.moved) box.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
-          grab = null; wake();
-        };
-        addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
-        box.addEventListener('pointermove', (ev) => {   // brushing past a badge nudges it
-          if (grab) return;
-          const el = ev.target.closest('.lny__badge'); if (!el) return;
-          const o = B.find((x) => x.el === el); if (!o || !o.shown) return;
-          const e = o.pts[N]; e.px -= Math.max(-6, Math.min(6, ev.movementX * .22)); wake();
-        });
-      } else {
-        let sy = scrollY;   // on touch screens, scrolling gives the badges a little swing
-        addEventListener('scroll', () => {
-          const dy = scrollY - sy; sy = scrollY; if (!onScreen) return;
-          B.forEach((o) => { if (o.shown) o.pts[N].px += Math.max(-30, Math.min(30, dy)) * .05 * o.dir; });
-          wake();
-        }, { passive: true });
-      }
-    }
     certs.hidden = !list(P.certifications).length;
   }
 
