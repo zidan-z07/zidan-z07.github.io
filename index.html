@@ -636,9 +636,10 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .yc-go { display: none; }
 }
 
-/* Experience on desktop: photo | rolling list of jobs | details. Phones and short screens keep the timeline. */
+/* Experience on desktop: photo | rolling list of jobs | details. Phones and tablets keep the timeline.
+   Any screen with a mouse keeps the showcase however far the browser is zoomed in; the rules further down shrink it to fit. */
 .dash { display: none; }
-@media (min-width: 861px) and (min-height: 500px) {
+@media (min-width: 861px) and (min-height: 500px), (hover: hover) and (pointer: fine) {
   .timeline-wrap { display: none; }
   .dash { display: block; position: relative; height: calc(100vh - 65px + (var(--n) - 1) * 120px); height: calc(100svh - 65px + (var(--n) - 1) * 120px); margin-bottom: 56px; --nav-h: 65px; }
   .dash__stick {
@@ -674,13 +675,39 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .dash__info .job__wins { gap: 6px; }
   .dash__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 }
-@media (min-width: 861px) and (min-height: 500px) and (prefers-reduced-motion: reduce) { .dash__shot, .dash__info { transition: none; transform: none; } }
+@media (min-width: 861px) and (min-height: 500px) and (prefers-reduced-motion: reduce), (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .dash__shot, .dash__info { transition: none; transform: none; } }
 /* Short windows (a zoomed-in browser, a small laptop): tighten the details so the longest role still fits under the menu bar */
-@media (min-width: 861px) and (min-height: 500px) and (max-height: 680px) {
+@media (min-width: 861px) and (min-height: 500px) and (max-height: 680px), (hover: hover) and (pointer: fine) and (max-height: 680px) {
   .dash__info { gap: 9px; font-size: .9375rem; line-height: 1.45; }
   .dash__role { font-size: clamp(1.15rem, 1.7vw, 1.45rem); }
   .dash__company { margin-top: -5px; }
   .dash__info .job__wins { gap: 3px; }
+}
+/* Zoomed in further. The details never spill off screen: if they still do not fit, they scroll on their own. */
+@media (hover: hover) and (pointer: fine) {
+  .dash__info { max-height: calc(100svh - var(--nav-h) - 10px); overflow-y: auto; scrollbar-width: thin; }
+}
+/* Narrow (about 150% zoom on a laptop): same three columns, slimmer */
+@media (hover: hover) and (pointer: fine) and (max-width: 860px) {
+  .dash__stick { grid-template-columns: minmax(0, .65fr) minmax(180px, .65fr) minmax(0, 1.4fr); gap: clamp(14px, 2.6vw, 28px); }
+  .dash__list button { font-size: clamp(.9rem, 1.9vw, 1.4rem); }
+  .dash__info { max-width: none; }
+}
+/* Narrower or shorter still: the photo would be a postage stamp, so it steps aside and the list and details share the width */
+@media (hover: hover) and (pointer: fine) and (max-width: 699px), (hover: hover) and (pointer: fine) and (max-height: 379px) {
+  .dash__stick { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); }
+  .dash__photo { display: none; }
+}
+/* Very short: smaller type */
+@media (hover: hover) and (pointer: fine) and (max-height: 499px) {
+  .dash__info { gap: 5px; font-size: .875rem; line-height: 1.35; }
+  .dash__role { font-size: 1.1rem; }
+  .dash__company { margin-top: -3px; }
+  .dash__when { font-size: .75rem; }
+  .dash__info .job__wins { gap: 2px; }
+  .dash .chip { padding: 2px 8px; }
+  .dash__actions { gap: 6px 14px; }
+  .dash__list button { font-size: clamp(.9rem, 1.9vw, 1.4rem); }
 }
 
 /* Toolkit: the groups stack as you scroll down, each card sliding up over the last; inside each, the skills float and bounce off each other. */
@@ -715,13 +742,15 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .tk__arena.is-static .tk__chip { position: static; }
 .tk__hint { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
 .tk__hint:empty { display: none; }
-@media (min-width: 861px) and (min-height: 500px) {
-  .tk__panel { position: sticky; top: calc(var(--nav-h) + 16px + var(--i) * 14px); padding-top: 18px; border-top: 1px solid var(--line); box-shadow: 0 -24px 32px -16px rgba(0, 0, 0, .55); }
-  .tk__arena { height: clamp(260px, 46svh, 440px); }
-}
 @media (max-width: 860px), (max-height: 499px) {
   .tk__arena { height: 300px; }
 }
+@media (min-width: 861px) and (min-height: 500px), (hover: hover) and (pointer: fine) {
+  .tk__panel { position: sticky; top: calc(var(--nav-h) + 16px + var(--i) * 14px); padding-top: 18px; border-top: 1px solid var(--line); box-shadow: 0 -24px 32px -16px rgba(0, 0, 0, .55); }
+  .tk__arena { height: clamp(150px, 46svh, 440px); }
+}
+/* too short for the cards to pile up without hiding the bottom of each one, so they simply sit in a column */
+@media (max-height: 419px) { .tk__panel { position: static; box-shadow: none; } }
 
 /* ---------- Projects ---------- */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
