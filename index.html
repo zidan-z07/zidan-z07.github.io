@@ -910,7 +910,7 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .lny__item:focus-visible { outline: 2px solid #ad3d0b; outline-offset: 2px; border-radius: 4px; }
 .lny__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: #616a6c; }
 .lny__bars { width: 52px; height: 14px; flex: none; opacity: .7; background: repeating-linear-gradient(90deg, #15191a 0 1px, transparent 1px 3px, #15191a 3px 5px, transparent 5px 6px, #15191a 6px 7px, transparent 7px 10px); }
-@media (max-width: 520px) {
+@media (max-width: 340px) {
   .lny__card { padding: 18px 12px 12px; gap: 10px; }
   .lny__head { grid-template-columns: 36px minmax(0, 1fr); gap: 9px; }
   .lny__logo { width: 36px; height: 36px; border-radius: 9px; }
@@ -1202,7 +1202,7 @@ kbd {
       </nav>
       <div class="nav__social" id="nav-social" aria-label="My links"></div>
       <div class="nav__actions">
-        <button class="kbd-btn" id="palette-open" type="button" aria-haspopup="dialog" aria-label="Open quick menu: jump to a section, copy my email, open links">
+        <button class="kbd-btn" id="palette-open" type="button" aria-haspopup="dialog" aria-label="Ctrl K: open quick menu to jump to a section, copy my email, open links">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m15.5 15.5 5 5"/></svg>
           <span class="kbd-btn__keys"><kbd id="palette-mod">Ctrl</kbd> <kbd>K</kbd></span>
         </button>
@@ -1676,14 +1676,14 @@ window.PROFILE = {
   },
 
   certifications: [                                // grouped; every one opens a preview in the side panel
-    { group: "First Aid & Safety", issuer: "Lifesaving Society", logo: { src: "images/logo-lifesaving.png", alt: "Lifesaving Society" }, strap: "#1f5fae", items: [
+    { group: "First Aid & Safety", issuer: "Lifesaving Society", logo: { src: "images/logo-lifesaving.png", alt: "Lifesaving Society" }, strap: "#1f5fae", strapText: "Lifesaving", items: [
       { name: "Standard First Aid with CPR‑C", proof: "lifesaving" },
       { name: "National Lifeguard", proof: "lifesaving" },
       { name: "Emergency First Aid Instructor", proof: "lifesaving" },
       { name: "Lifesaving Instructor", proof: "lifesaving" },
       { name: "Swim Instructor", proof: "lifesaving" }
     ] },
-    { group: "AI", issuer: "Anthropic", logo: { src: "images/logo-anthropic.png", alt: "Anthropic" }, strap: "#c96442", items: [
+    { group: "AI", issuer: "Anthropic", logo: { src: "images/logo-anthropic.png", alt: "Anthropic" }, strap: "#c96442", strapText: "Anthropic", items: [
       { name: "AI Fluency: Framework & Foundations", proof: {
         lead: { src: "images/cert-ai-fluency.jpg", alt: "Anthropic certificate of completion for AI Fluency: Framework & Foundations, presented to Zidan Zuberi", fit: "contain" },
         intro: "Certificate of completion from Anthropic, June 14, 2026.",
@@ -1696,11 +1696,11 @@ window.PROFILE = {
       } }
     ] },
     { group: "Mental Health & Support", items: [
-      { name: "The Be There Certificate", issuer: "Born This Way Foundation", logo: { src: "images/logo-bornthisway.png", alt: "Born This Way Foundation" }, strap: "#e8e4da", strapInk: "#15191a", proof: {
+      { name: "The Be There Certificate", issuer: "Born This Way Foundation", logo: { src: "images/logo-bornthisway.png", alt: "Born This Way Foundation" }, strap: "#e8e4da", strapInk: "#15191a", strapText: "Born This Way", proof: {
         lead: { src: "images/be-there-certificate.jpg", alt: "Be There Certificate of completion presented to Zidan Zuberi, dated 07/29/2026", fit: "contain" },
         intro: "Online mental health training from Jack.org and Born This Way Foundation on Be There's 5 Golden Rules: how to recognize when someone may be struggling and help them get the support they need. Completed July 29, 2026."
       } },
-      { name: "Responding to Disclosures of Sexual Violence", issuer: "CREVAWC, Western University", logo: { src: "images/logo-western.png", alt: "Western University", pad: true }, strap: "#4f2683", proof: {
+      { name: "Responding to Disclosures of Sexual Violence", issuer: "CREVAWC, Western University", logo: { src: "images/logo-western.png", alt: "Western University", pad: true }, strap: "#4f2683", strapText: "Western", proof: {
         lead: { src: "images/cert-rdsv.jpg", alt: "Certificate of participation in Responding to Disclosures of Sexual Violence on University and College Campuses in Ontario, presented to Zidan Zuberi, July 29, 2026", fit: "contain" },
         intro: "Training on responding to disclosures of sexual violence on university and college campuses in Ontario, from Western University's Centre for Research & Education on Violence Against Women & Children (CREVAWC). Completed July 29, 2026.",
         link: { heading: "Check it yourself", label: "Official credential page", url: "https://credsverse.com/credentials/23885e3d-8104-42d9-a4bd-6ed413720a8d" }
@@ -2073,7 +2073,7 @@ window.PROFILE = {
     list(P.certifications).forEach((g) => list(g.items).forEach((c) => {
       const by = c.issuer || g.issuer || '';
       let b = groups.find((x) => x.by === by);
-      if (!b) groups.push(b = { by, logo: c.logo || g.logo, strap: c.strap || g.strap || '#4a5a60', ink: c.strapInk || g.strapInk || '#ffffff', group: g.group, items: [] });
+      if (!b) groups.push(b = { by, logo: c.logo || g.logo, strap: c.strap || g.strap || '#4a5a60', ink: c.strapInk || g.strapInk || '#ffffff', label: (c.strapText || g.strapText || by).toUpperCase(), group: g.group, items: [] });
       b.items.push(c);
     }));
     const note = h('p', { class: 'lny__note', text: 'Pick a line to see the proof.' });
@@ -2112,19 +2112,24 @@ window.PROFILE = {
       text.setAttribute('class', 'lny__print'); text.setAttribute('fill', b.ink);
       const tp = document.createElementNS(NS, 'textPath');
       tp.setAttribute('href', `#${id}`); tp.setAttribute('startOffset', '12');
-      tp.textContent = `${b.by.toUpperCase()}  •  `.repeat(10);
+      tp.textContent = b.label;
       text.append(tp); svg.append(path, text);
-      return { el, path, text, L: 100, w: 0, h: 0, ax: 0, ay: 0 };
+      return { el, path, text, tp, label: b.label, L: 100, w: 0, h: 0, ax: 0, ay: 0 };
     });
     cl.append(note, box);
 
     let rails = [];
     const layout = () => {
       const W = box.clientWidth;
-      const cols = W >= 860 ? Math.min(4, B.length) : 2;
+      const cols = W >= 860 ? Math.min(4, B.length) : W >= 500 ? 2 : 1;   // one badge per row on phones
       const GAP = cols === 2 ? 12 : 24;
-      box.style.setProperty('--cw', Math.min(240, Math.floor((W - GAP * (cols + 1)) / cols)) + 'px');
+      box.style.setProperty('--cw', Math.min(cols === 1 ? 300 : 240, Math.floor((W - GAP * (cols + 1)) / cols)) + 'px');
       B.forEach((o) => { o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; });
+      // strap print: measure the label once, so a strap always shows whole words (never cut mid-word)
+      const ruler = document.createElementNS(NS, 'text'); ruler.setAttribute('class', 'lny__print'); ruler.style.visibility = 'hidden'; svg.append(ruler);
+      const measure = (t) => { ruler.textContent = t; return ruler.getComputedTextLength() || t.length * 6; };
+      B.forEach((o) => { o.lab = measure(o.label); o.unit = measure(`${o.label}  •  `); });
+      ruler.remove();
       rails.forEach((r) => r.remove()); rails = [];
       let top = 8;
       for (let r = 0; r * cols < B.length; r++) {
@@ -2135,7 +2140,9 @@ window.PROFILE = {
         let bottom = 0;
         row.forEach((o, k) => {
           o.ax = W * (k + .5) / cols; o.ay = top + 3;
-          o.L = base + (tallest - o.h) * .5 + (k % 2 ? 16 : 0);
+          o.L = Math.max(base + (tallest - o.h) * .5 + (k % 2 ? 16 : 0), o.lab + 30);   // long enough for the label once
+          const n = Math.max(1, Math.floor((o.L - 18 - o.lab) / o.unit) + 1);   // visible strap runs from 12px below the ring to the clip
+          o.tp.textContent = Array(n).fill(o.label).join('  •  ');
           bottom = Math.max(bottom, o.L + o.h);
           const ring = h('span', { class: 'lny__ring', 'aria-hidden': 'true' }); ring.style.left = `${o.ax}px`; ring.style.top = `${o.ay}px`; rails.push(ring);
         });
@@ -2153,6 +2160,7 @@ window.PROFILE = {
     };
     let dropping = false;
     layout();
+    if (document.fonts) document.fonts.ready.then(() => { if (!dropping) layout(); });   // re-measure strap print once the mono font is in
     let lastW = box.clientWidth;
     addEventListener('resize', () => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; dropping = false; layout(); } }, { passive: true });
 
@@ -2203,10 +2211,11 @@ window.PROFILE = {
         // a small clip that plays in place while you hover (tap on phones), and rewinds when you leave
         const vid = h('video', { class: 'beyond-clip__video', src: safeUrl(b.video.src), poster: safeUrl(b.video.poster) || null, muted: '', loop: '', playsinline: '', preload: 'metadata', 'aria-hidden': 'true', tabindex: '-1', disablepictureinpicture: '', disableremoteplayback: '' });
         vid.muted = true;
-        const tile = h('button', { class: 'beyond-clip', type: 'button', 'aria-label': `${b.video.alt || b.label}. Play the clip`, 'aria-pressed': 'false' },
+        const hint = finePointer ? 'Hover to play' : 'Tap to play';
+        const tile = h('button', { class: 'beyond-clip', type: 'button', 'aria-label': `${hint}: ${b.video.alt || b.label}`, 'aria-pressed': 'false' },
           vid,
           h('span', { class: 'beyond-clip__hint', 'aria-hidden': 'true' }));
-        tile.querySelector('.beyond-clip__hint').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>' + (finePointer ? 'Hover to play' : 'Tap to play');
+        tile.querySelector('.beyond-clip__hint').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>' + hint;
         const play = () => { const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); tile.classList.add('is-playing'); tile.setAttribute('aria-pressed', 'true'); };
         const stop = () => { vid.pause(); vid.currentTime = 0; tile.classList.remove('is-playing'); tile.setAttribute('aria-pressed', 'false'); };
         const row = h('div', { class: 'beyond-row beyond-row--clip' }, ...inner, tile);
@@ -2438,7 +2447,7 @@ window.PROFILE = {
         list(e.tags).length ? chips(e.tags) : null,
         (e.details || pressLink(e.press, 'job__press')) ? h('div', { class: 'dash__actions' }, e.details ? sheetButton('More details', sheetData) : null, pressLink(e.press, 'job__press')) : null
       );
-      const btn = h('button', { type: 'button', text: e.short || e.company, 'aria-label': `${e.role}, ${e.company}` });
+      const btn = h('button', { type: 'button', text: e.short || e.company, 'aria-label': `${e.short || e.company}: ${e.role}, ${e.company}` });
       btn.addEventListener('click', () => goTo(i));
       const li = h('li', {}, btn);
       photo.append(shot); panel.append(info); ol.append(li);
@@ -2455,7 +2464,7 @@ window.PROFILE = {
       const span = Math.max(1, root.offsetHeight - stick.offsetHeight);
       const p = Math.min(1, Math.max(0, (65 - root.getBoundingClientRect().top) / span)) * (n - 1);
       const gap = Math.min(innerHeight * .13, 110);
-      lis.forEach((li, i) => { const d = i - p; li.style.transform = `translateY(calc(-50% + ${(d * gap).toFixed(1)}px))`; li.style.opacity = String(Math.max(.12, 1 - Math.abs(d) * .8)); });
+      lis.forEach((li, i) => { const d = i - p; li.style.transform = `translateY(calc(-50% + ${(d * gap).toFixed(1)}px))`; li.style.opacity = String(Math.max(.5, 1 - Math.abs(d) * .4)); });   // floor .5 keeps every role readable (3:1 contrast in both themes)
       const on = Math.min(n - 1, Math.round(p));
       if (on !== cur) {
         cur = on;
@@ -2894,7 +2903,7 @@ window.PROFILE = {
     const dlg = $('#palette'), input = $('#palette-input'), listEl = $('#palette-list'), openBtn = $('#palette-open');
     if (!dlg || typeof dlg.showModal !== 'function') { if (openBtn) openBtn.hidden = true; return; }
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    if (mac) $('#palette-mod').textContent = '⌘';
+    if (mac) { $('#palette-mod').textContent = '⌘'; openBtn.setAttribute('aria-label', openBtn.getAttribute('aria-label').replace('Ctrl K', '⌘ K')); }
     const p = P.person || {};
     const goTo = (id) => () => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); };
     const openUrl = (u) => () => { const s = safeUrl(u); if (s) window.open(s, '_blank', 'noopener,noreferrer'); };
