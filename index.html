@@ -1061,6 +1061,18 @@ a.beyond-row:hover .beyond-row__go { color: var(--accent); transform: translate(
 .contact__email:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px var(--accent); }
 .contact__email svg { width: 18px; height: 18px; flex: none; }
 .contact__address { font-family: var(--font-mono); font-size: clamp(1rem, 2.4vw, 1.15rem); overflow-wrap: anywhere; min-width: 0; }
+.contact__links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; }
+.contact__btn {
+  display: inline-flex; align-items: center; gap: 12px; padding: 15px 26px; border-radius: 99px; text-decoration: none;
+  font-weight: 600; font-size: clamp(1.02rem, 2.2vw, 1.15rem); color: var(--ink); border: 1px solid var(--line);
+  transition: transform .25s var(--ease), border-color .2s, box-shadow .25s;
+}
+.contact__btn svg { width: 16px; height: 16px; flex: none; transition: transform .25s var(--ease); }
+.contact__btn:hover { transform: translateY(-2px); border-color: var(--muted); }
+.contact__btn:hover svg { transform: translate(2px, -2px); }
+.contact__btn--main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: 0 10px 30px -12px var(--accent); }
+.contact__btn--main:hover { border-color: var(--accent); box-shadow: 0 16px 34px -12px var(--accent); }
+.contact__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .socials { display: flex; flex-wrap: wrap; gap: 10px; }
 .socials a {
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 500;
@@ -1253,7 +1265,7 @@ kbd {
       </nav>
       <div class="nav__social" id="nav-social" aria-label="My links"></div>
       <div class="nav__actions">
-        <button class="kbd-btn" id="palette-open" type="button" aria-haspopup="dialog" aria-label="Ctrl K: open quick menu to jump to a section, copy my email, open links">
+        <button class="kbd-btn" id="palette-open" type="button" aria-haspopup="dialog" aria-label="Ctrl K: open quick menu to jump to a section or open my links">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m15.5 15.5 5 5"/></svg>
           <span class="kbd-btn__keys"><kbd id="palette-mod">Ctrl</kbd> <kbd>K</kbd></span>
         </button>
@@ -1389,8 +1401,7 @@ kbd {
         <p class="kicker reveal">Contact</p>
         <h2 class="contact__title" id="contact-title"></h2>
         <p class="contact__blurb" id="contact-blurb"></p>
-        <a class="contact__email" id="contact-email" hidden></a>
-        <ul class="socials" id="socials"></ul>
+        <div class="contact__links" id="contact-links"></div>
       </div>
     </section>
   </main>
@@ -1448,8 +1459,9 @@ window.PROFILE = {
       { label: "Based in", value: "Oakville, Ontario" },
       { label: "Studying", value: "BTech · McMaster '29" }
     ],
-    emailParts: ["zidan.zuberi", "gmail.com"],     // your email, split in two so spam bots can't read it from the page source
-    linkedin: "https://www.linkedin.com/in/zidan-zuberi"
+    // no email on the site on purpose (2026-12-09): contact is LinkedIn and GitHub only
+    linkedin: "https://www.linkedin.com/in/zidan-zuberi",
+    github: "https://github.com/zidan-z07"
   },
 
   socials: [
@@ -1768,7 +1780,7 @@ window.PROFILE = {
 
   contact: {
     heading: "Let's talk about cars.",               // the last word is highlighted
-    blurb: "I'm looking for a Summer 2027 co-op in project coordination in automotive and EV. Email is the best way to reach me."
+    blurb: "I'm looking for a Summer 2027 co-op in project coordination in automotive and EV. Message me on LinkedIn, or see what I'm building on GitHub."
   },
 
   footer: "© 2026 Zidan Zuberi"
@@ -1912,9 +1924,9 @@ window.PROFILE = {
     }
 
     const cta = $('#hero-cta');
-    if (p.email) cta.append(h('a', { class: 'btn btn--primary', href: `mailto:${p.email}` }, icon('mail'), 'Email me'));
-    const li = safeUrl(p.linkedin);
-    if (li) cta.append(h('a', { class: 'btn btn--ghost', ...external(li) }, 'LinkedIn', icon('arrow')));
+    const li = safeUrl(p.linkedin), gh = safeUrl(p.github);
+    if (li) cta.append(h('a', { class: 'btn btn--primary', ...external(li) }, 'Connect on LinkedIn', icon('arrow')));
+    if (gh) cta.append(h('a', { class: 'btn btn--ghost', ...external(gh) }, 'GitHub', icon('arrow')));
 
     const meta = $('#hero-meta');
     list(p.facts).forEach((f) => meta.append(h('div', null, h('dt', { text: f.label }), h('dd', { text: f.value }))));
@@ -2266,18 +2278,10 @@ window.PROFILE = {
     } else title.textContent = heading;
     $('#contact-blurb').textContent = c.blurb || '';
 
-    if (p.email) {
-      const mail = $('#contact-email');
-      mail.href = `mailto:${p.email}`;
-      mail.append(icon('mail'), h('span', { class: 'contact__address', text: p.email }));
-      mail.hidden = false;
-    }
-
-    const soc = $('#socials');
-    list(P.socials).forEach((s) => {
-      const href = safeUrl(s.url);
-      if (href) soc.append(h('li', null, h('a', external(href), s.label)));
-    });
+    // two buttons: LinkedIn (filled) and GitHub (outline). No email on purpose.
+    const cli = safeUrl(p.linkedin), cgh = safeUrl(p.github), links = $('#contact-links');
+    if (cli) links.append(h('a', { class: 'contact__btn contact__btn--main', ...external(cli) }, 'Connect on LinkedIn', icon('arrow')));
+    if (cgh) links.append(h('a', { class: 'contact__btn', ...external(cgh) }, 'GitHub', icon('arrow')));
 
     // the same links as icons in the nav bar
     const navSoc = $('#nav-social');
@@ -3104,7 +3108,7 @@ window.PROFILE = {
         item.addEventListener('pointermove', () => { if (sel !== i) { sel = i; mark(); } });
         nodes.push(item);
       });
-      if (!shown.length) nodes.push(h('p', { class: 'palette__empty', text: 'Nothing matches that. Try "projects" or "email".' }));
+      if (!shown.length) nodes.push(h('p', { class: 'palette__empty', text: 'Nothing matches that. Try "projects" or "linkedin".' }));
       listEl.replaceChildren(...nodes);
       mark();
     };
