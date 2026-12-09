@@ -656,11 +656,13 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
   .yc-show { grid-column: 1 / -1; width: min(100%, 320px); justify-self: center; transform: rotate(1.5deg); margin-top: 6px; }
 }
 
-/* On campus as one showcase: the photo slides sideways on the left, the role it belongs to is on the right */
-.oc { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(24px, 3.6vw, 52px); align-items: center; padding: clamp(20px, 2.8vw, 34px); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); background: var(--surface); }
-.oc__photo { display: grid; gap: 16px; min-width: 0; }
+/* On campus, built like the Experience showcase: the photo frame stays on the left playing a sideways montage of one role's
+   photos, and scrolling moves to the next role, whose details swap in on the right. Phones get the roles stacked. */
 .oc__frame { padding: 9px; border-radius: 6px; background: #efeae0; box-shadow: 0 16px 32px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .08); transform: rotate(-1.5deg); }
-.oc__view { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 3px; background: #111; touch-action: pan-y; }
+.oc__view { position: relative; display: grid; overflow: hidden; aspect-ratio: 1; border-radius: 3px; background: #111; }
+.oc__set { grid-area: 1 / 1; position: relative; overflow: hidden; touch-action: pan-y; opacity: 0; visibility: hidden; transform: scale(1.04); transition: opacity .6s var(--ease), transform .8s var(--ease), visibility 0s .6s; }
+.oc__set.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .6s var(--ease), transform .8s var(--ease), visibility 0s; }
+.oc__set.is-many { cursor: pointer; }
 .oc__track { display: flex; height: 100%; transition: transform .8s var(--ease); will-change: transform; }
 .oc__slide { flex: 0 0 100%; height: 100%; margin: 0; }
 .oc__slide img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
@@ -669,23 +671,7 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .oc__slide--logo span { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 9vw, 5.5rem); color: var(--c); }
 .oc__count { position: absolute; right: 10px; bottom: 10px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; background: rgba(0, 0, 0, .55); color: #fff; }
 .oc__count:empty { display: none; }
-.oc__ctrl { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.oc__btn { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; transition: color .2s, border-color .2s; }
-.oc__btn:hover { color: var(--ink); border-color: var(--muted); }
-.oc__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.oc__btn svg { width: 16px; height: 16px; }
-.oc__btn--pause svg { width: 14px; height: 14px; }
-.oc__dots { display: flex; gap: 7px; }
-.oc__dots i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); transition: background-color .3s, transform .3s; }
-.oc__dots i.is-on { background: var(--c); transform: scale(1.35); }
-.oc__info { display: grid; gap: 22px; min-width: 0; align-content: center; }
-.oc__tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.oc__tab { font: inherit; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
-.oc__tab:hover { color: var(--ink); }
-.oc__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.oc__tab[aria-current="true"] { color: var(--c); border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
-.oc__body { display: grid; gap: 12px; transition: opacity .26s var(--ease), transform .26s var(--ease); }
-.oc__body.is-out { opacity: 0; transform: translateY(6px); }
+.oc__body { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .oc__body .yc-tags { margin-top: 2px; }
 .oc__num { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; color: var(--muted); }
 .oc__head { display: flex; align-items: center; gap: 16px; }
@@ -694,12 +680,32 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .oc__org { color: var(--muted); margin-top: 2px; }
 .oc__desc { max-width: 54ch; color: color-mix(in srgb, var(--ink) 88%, var(--muted)); }
 .oc__link { justify-self: start; margin-top: 4px; }
-@media (max-width: 760px) {
-  .oc { grid-template-columns: minmax(0, 1fr); }
-  .oc__photo { width: min(100%, 400px); justify-self: center; }
-}
+
+/* pinned (big screens and any screen with a mouse) */
+.oc--pin { position: relative; height: calc(100vh - 65px + (var(--n) - 1) * 70vh); height: calc(100svh - 65px + (var(--n) - 1) * 70svh); }
+.oc__pin { position: sticky; top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 64px); align-items: center; padding: 18px 0; }
+.oc--pin .oc__photo { width: min(100%, calc(100svh - 65px - 80px)); justify-self: center; }
+.oc__info { display: grid; gap: 22px; min-width: 0; align-content: center; }
+.oc__kicker { margin-bottom: -10px; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.oc__tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.oc__tab { font: inherit; font-family: var(--font-mono); font-size: var(--label); letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
+.oc__tab:hover { color: var(--ink); }
+.oc__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.oc__tab[aria-current="true"] { color: var(--c); border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.oc__bodies { display: grid; }
+.oc--pin .oc__body { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity .45s var(--ease), transform .55s var(--ease), visibility 0s .45s; }
+.oc--pin .oc__body.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .45s var(--ease) .08s, transform .55s var(--ease) .08s, visibility 0s; }
+.oc__hint { font-family: var(--font-mono); font-size: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); transition: opacity .3s; }
+.oc__hint::after { content: " \2193"; }
+.oc.is-last .oc__hint { opacity: 0; }
+
+/* stacked (phones and tablets) */
+.oc--stack { display: grid; gap: 34px; }
+.oc__item { display: grid; gap: 22px; padding: 22px 20px 26px; border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); background: var(--surface); }
+.oc--stack .oc__frame { width: min(100%, 380px); justify-self: center; }
+.oc--stack .oc__item:nth-child(even) .oc__frame { transform: rotate(1.5deg); }
 @media (max-width: 640px) { .oc__head .yc-logo { width: 48px; height: 48px; border-radius: 12px; } }
-@media (prefers-reduced-motion: reduce) { .oc__track, .oc__body { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .oc__track, .oc__set, .oc--pin .oc__body, .oc--pin .oc__body.is-on { transition: none; } .oc__set { transform: none; } }
 
 /* Experience on desktop: photo | rolling list of jobs | details. Phones and tablets keep the timeline.
    Any screen with a mouse keeps the showcase however far the browser is zoomed in; the rules further down shrink it to fit. */
@@ -2548,47 +2554,60 @@ window.PROFILE = {
     return h('a', { class: cls, ...external(url) }, press.label, icon('arrow'));
   }
 
-  // On campus as one showcase: a big print on the left slides sideways through every role's photos (a logo card for a role
-  // without photos), and the role that photo belongs to is written out on the right. Moves on its own every few seconds while
-  // on screen; stops while the mouse or keyboard is on it, with the pause button, or for reduced motion. Swipe works on phones.
+  // On campus, built like the Experience showcase. On big screens (or any screen with a mouse) the section pins under the nav:
+  // the photo frame on the left stays put and plays a sideways montage of the current role's photos, and scrolling down moves
+  // to the next role, whose details swap in on the right. Phones and tablets get the roles stacked, each with its own montage.
   function buildCampus(items, wrap) {
     if (!wrap || !items.length) return;
     const tones = { teal: 'var(--accent-2)', gold: 'var(--gold)', orange: 'var(--accent)' };
     const toneOf = (l) => tones[l.tone] || 'var(--accent-2)';
-    wrap.className = 'oc reveal';
-    wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-roledescription', 'carousel'); wrap.setAttribute('aria-label', 'On campus roles and photos');
-    const track = h('div', { class: 'oc__track' });
-    const slides = [];
-    items.forEach((l, r) => {
+    const n = items.length, NAV = 65;
+    const pinMq = matchMedia('(min-width: 861px) and (min-height: 500px), (hover: hover) and (pointer: fine)');
+
+    // one montage per role: its photos side by side on a strip that slides one photo to the left every few seconds
+    // (a logo card for a role with no photos). A click or a swipe moves it on by hand.
+    function makeMontage(l) {
       const pics = list(l.photos).filter((ph) => safeUrl(ph && ph.src));
-      const add = (el) => { el.style.setProperty('--c', toneOf(l)); track.append(el); slides.push({ r, el }); };
-      if (pics.length) pics.forEach((ph) => add(h('figure', { class: 'oc__slide' }, h('img', { src: safeUrl(ph.src), alt: ph.alt || '', loading: 'lazy', decoding: 'async', width: 800, height: 800, draggable: 'false' }))));
-      else add(h('figure', { class: 'oc__slide oc__slide--logo' }, safeUrl(l.logo)
-        ? h('img', { src: safeUrl(l.logo), alt: `${l.org || l.title} logo`, loading: 'lazy', decoding: 'async', draggable: 'false' })
-        : h('span', { text: l.mark || monogram(l.org || l.title) })));
-    });
-    const n = slides.length;
-    const clone = slides[0].el.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); track.append(clone);   // lets the last photo slide on into the first
-    const count = h('span', { class: 'oc__count', 'aria-hidden': 'true' });
-    const view = h('div', { class: 'oc__view' }, track, count);
-    const chev = (d) => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`; return t.content.firstChild; };
-    const prev = h('button', { class: 'oc__btn', type: 'button', 'aria-label': 'Previous photo' }, chev('M15 5l-7 7 7 7'));
-    const next = h('button', { class: 'oc__btn', type: 'button', 'aria-label': 'Next photo' }, chev('M9 5l7 7-7 7'));
-    const pauseBtn = h('button', { class: 'oc__btn oc__btn--pause', type: 'button', 'aria-label': 'Pause the slideshow', 'aria-pressed': 'false' }, chev('M9 6v12M15 6v12'));
-    const dots = h('div', { class: 'oc__dots', 'aria-hidden': 'true' }, slides.map((x) => { const d = h('i'); d.style.setProperty('--c', toneOf(items[x.r])); return d; }));
-    const photo = h('div', { class: 'oc__photo' }, h('div', { class: 'oc__frame' }, view),
-      h('div', { class: 'oc__ctrl' }, prev, dots, next, reduceMotion ? null : pauseBtn));
-    const firstOf = items.map((_, r) => slides.findIndex((x) => x.r === r));
-    const tabs = items.map((l, r) => h('button', { class: 'oc__tab', type: 'button', text: l.short || l.org || l.title }));
-    tabs.forEach((t, r) => { t.style.setProperty('--c', toneOf(items[r])); t.addEventListener('click', () => { go(firstOf[r]); hold(); }); });
-    const body = h('div', { class: 'oc__body', 'aria-live': 'polite' });
-    const info = h('div', { class: 'oc__info' }, h('div', { class: 'oc__tabs', role: 'group', 'aria-label': 'Roles' }, tabs), body);
-    const fill = (r) => {
-      const l = items[r], url = safeUrl(l.orgUrl), batch = l.dates || l.badge;
+      const slides = pics.length
+        ? pics.map((ph) => h('figure', { class: 'oc__slide' }, h('img', { src: safeUrl(ph.src), alt: ph.alt || '', loading: 'lazy', decoding: 'async', width: 800, height: 800, draggable: 'false' })))
+        : [h('figure', { class: 'oc__slide oc__slide--logo' }, safeUrl(l.logo)
+            ? h('img', { src: safeUrl(l.logo), alt: `${l.org || l.title} logo`, loading: 'lazy', decoding: 'async', draggable: 'false' })
+            : h('span', { text: l.mark || monogram(l.org || l.title) }))];
+      const m = slides.length, track = h('div', { class: 'oc__track' }, slides);
+      if (m > 1) { const c = slides[0].cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.append(c); }   // lets the last photo slide on into the first
+      const count = h('span', { class: 'oc__count', 'aria-hidden': 'true' });
+      const el = h('div', { class: 'oc__set' }, track, count);
+      el.style.setProperty('--c', toneOf(l));
+      let i = 0, timer = 0, live = false, wait = 0;
+      const place = (k, anim) => { track.style.transition = anim && !reduceMotion ? '' : 'none'; track.style.transform = `translateX(${-k * 100}%)`; };
+      const go = (k) => {
+        if (m < 2) return;
+        if (k === m && i === m - 1 && !reduceMotion) { place(m, true); i = 0; track.addEventListener('transitionend', () => { if (i === 0) place(0, false); }, { once: true }); }
+        else { i = ((k % m) + m) % m; place(i, true); }
+        slides.forEach((s, k2) => s.setAttribute('aria-hidden', String(k2 !== i)));
+        count.textContent = `${i + 1} / ${m}`;
+      };
+      const run = () => { clearInterval(timer); if (live && !wait && m > 1 && !reduceMotion) timer = setInterval(() => go(i + 1), 3000); };
+      const nudge = (d) => { go(i + d); clearTimeout(wait); wait = setTimeout(() => { wait = 0; run(); }, 6000); run(); };
+      if (m > 1) {
+        el.classList.add('is-many');
+        let sx = null, sy = 0, swiped = false;
+        el.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; swiped = false; });
+        el.addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; nudge(dx < 0 ? 1 : -1); } });
+        el.addEventListener('pointercancel', () => { sx = null; });
+        el.addEventListener('click', () => { if (!swiped) nudge(1); });
+      }
+      go(0);
+      return { el, setLive(v) { live = v; run(); } };
+    }
+
+    // one block of details per role
+    function makeInfo(l, r) {
+      const url = safeUrl(l.orgUrl), batch = l.dates || l.badge;
       const tags = [l.dates ? l.badge : null, l.kind].filter(Boolean);
-      info.style.setProperty('--c', toneOf(l));
-      body.replaceChildren(
-        h('p', { class: 'oc__num', text: `${String(r + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}` }),
+      const el = h('div', { class: 'oc__body' },
+        h('p', { class: 'oc__num', text: `${String(r + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}` }),
         h('div', { class: 'oc__head' },
           safeUrl(l.logo)
             ? h('span', { class: 'yc-logo yc-logo--img', 'aria-hidden': 'true' }, h('img', { src: safeUrl(l.logo), alt: '', width: 64, height: 64, loading: 'lazy', decoding: 'async' }))
@@ -2597,49 +2616,64 @@ window.PROFILE = {
         l.description ? h('p', { class: 'oc__desc', text: l.description }) : null,
         h('ul', { class: 'yc-tags', 'aria-label': 'Tags' }, batch ? h('li', { class: 'yc-batch', text: batch }) : null, ...tags.map((t) => h('li', { text: t }))),
         url ? h('a', { class: 'job__press oc__link', ...external(url) }, /linkedin\.com/.test(url) ? 'View on LinkedIn' : 'Visit their site', icon('arrow')) : null);
-      tabs.forEach((t, k) => t.setAttribute('aria-current', String(k === r)));
-    };
-    wrap.replaceChildren(photo, info);
-
-    let i = 0, role = -1, swapT = 0;
-    const place = (k, animate) => { track.style.transition = animate && !reduceMotion ? '' : 'none'; track.style.transform = `translateX(${-k * 100}%)`; };
-    function go(k) {
-      if (k === n && i === n - 1 && !reduceMotion) { place(n, true); track.addEventListener('transitionend', () => { if (i === 0) place(0, false); }, { once: true }); i = 0; }   // last slides on into the first
-      else { i = ((k % n) + n) % n; place(i, true); }
-      slides.forEach((x, k2) => x.el.setAttribute('aria-hidden', String(k2 !== i)));
-      [...dots.children].forEach((d, k2) => d.classList.toggle('is-on', k2 === i));
-      const r = slides[i].r, inRole = slides.filter((x) => x.r === r), at = inRole.indexOf(slides[i]) + 1;
-      count.textContent = inRole.length > 1 ? `${at} / ${inRole.length}` : '';
-      if (r !== role) {
-        const first = role < 0; role = r; clearTimeout(swapT);
-        if (first || reduceMotion) fill(r);
-        else { body.classList.add('is-out'); swapT = setTimeout(() => { fill(r); body.classList.remove('is-out'); }, 260); }
-      }
+      el.style.setProperty('--c', toneOf(l));
+      return el;
     }
-    // the slideshow clock
-    let timer = 0, onScreen = false, paused = false, holding = 0, hovering = false;
-    const tick = () => go(i + 1);
-    const run = () => { clearInterval(timer); if (!reduceMotion && onScreen && !paused && !hovering && !holding) timer = setInterval(tick, 3400); };
-    const hold = () => { clearTimeout(holding); holding = setTimeout(() => { holding = 0; run(); }, 7000); run(); };   // a click or swipe waits a little before moving on again
-    prev.addEventListener('click', () => { go(i - 1); hold(); });
-    next.addEventListener('click', () => { go(i + 1); hold(); });
-    pauseBtn.addEventListener('click', () => {
-      paused = !paused; pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.setAttribute('aria-label', paused ? 'Play the slideshow' : 'Pause the slideshow');
-      pauseBtn.replaceChildren(chev(paused ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12')); run();
-    });
-    wrap.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; run(); } });
-    wrap.addEventListener('pointerleave', () => { hovering = false; run(); });
-    wrap.addEventListener('focusin', () => { hovering = true; run(); });
-    wrap.addEventListener('focusout', (e) => { if (!wrap.contains(e.relatedTarget)) { hovering = false; run(); } });
-    // swipe sideways on touch screens
-    let sx = null, sy = 0;
-    view.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } });
-    view.addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(i + (dx < 0 ? 1 : -1)); hold(); } });
-    view.addEventListener('pointercancel', () => { sx = null; });
-    wrap.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { go(i + 1); hold(); } else if (e.key === 'ArrowLeft') { go(i - 1); hold(); } });
-    new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; run(); }, { threshold: .35 }).observe(wrap);
-    go(0);
+
+    let teardown = () => {};
+    function render() {
+      teardown();
+      const montages = items.map(makeMontage), infos = items.map(makeInfo);
+      const cleanups = [];
+      if (pinMq.matches) {
+        // pinned: one frame, one set of details; scrolling through the section picks the role
+        wrap.className = 'oc oc--pin';
+        wrap.style.setProperty('--n', n);
+        const view = h('div', { class: 'oc__view' }, montages.map((m) => m.el));
+        const tabs = items.map((l, r) => { const t = h('button', { class: 'oc__tab', type: 'button', text: l.short || l.org || l.title }); t.style.setProperty('--c', toneOf(l)); return t; });
+        const bodies = h('div', { class: 'oc__bodies' }, infos);
+        const pin = h('div', { class: 'oc__pin' },
+          h('div', { class: 'oc__photo' }, h('div', { class: 'oc__frame' }, view)),
+          h('div', { class: 'oc__info' }, h('p', { class: 'oc__kicker', 'aria-hidden': 'true', text: 'On campus' }), h('div', { class: 'oc__tabs', role: 'group', 'aria-label': 'Roles' }, tabs), bodies,
+            h('p', { class: 'oc__hint', 'aria-hidden': 'true', text: 'Scroll for the next one' })));
+        wrap.replaceChildren(pin);
+        let role = -1, onScreen = false;
+        const setRole = (r) => {
+          if (r === role) return; role = r;
+          montages.forEach((m, k) => { m.el.classList.toggle('is-on', k === r); m.setLive(onScreen && k === r); });
+          infos.forEach((el, k) => { el.classList.toggle('is-on', k === r); el.setAttribute('aria-hidden', String(k !== r)); el.inert = k !== r; });
+          tabs.forEach((t, k) => t.setAttribute('aria-current', String(k === r)));
+          wrap.classList.toggle('is-last', r === n - 1);
+        };
+        const span = () => Math.max(1, wrap.offsetHeight - pin.offsetHeight);
+        let raf = 0;
+        const update = () => { raf = 0; const p = Math.min(1, Math.max(0, (NAV - wrap.getBoundingClientRect().top) / span())); setRole(Math.min(n - 1, Math.floor(p * n))); };
+        const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+        tabs.forEach((t, r) => t.addEventListener('click', () => {
+          const top = scrollY + wrap.getBoundingClientRect().top - NAV + (r ? span() * (r + .5) / n : 0);
+          scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }));
+        addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll, { passive: true });
+        const io = new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; montages.forEach((m, k) => m.setLive(onScreen && k === role)); });
+        io.observe(wrap);
+        cleanups.push(() => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); io.disconnect(); });
+        update();
+      } else {
+        // stacked: each role is its own block, montage on top and details below
+        wrap.className = 'oc oc--stack';
+        wrap.style.removeProperty('--n');
+        wrap.replaceChildren(...items.map((l, r) => h('article', { class: 'oc__item' },
+          h('div', { class: 'oc__frame' }, h('div', { class: 'oc__view' }, montages[r].el)), infos[r])));
+        montages.forEach((m) => m.el.classList.add('is-on'));
+        infos.forEach((el) => el.classList.add('is-on'));
+        const io = new IntersectionObserver((ents) => ents.forEach((en) => { const k = montages.findIndex((m) => m.el === en.target); if (k > -1) montages[k].setLive(en.isIntersecting); }), { threshold: .5 });
+        montages.forEach((m) => io.observe(m.el));
+        cleanups.push(() => io.disconnect());
+      }
+      teardown = () => { cleanups.forEach((f) => f()); montages.forEach((m) => m.setLive(false)); };
+    }
+    render();
+    pinMq.addEventListener('change', render);
   }
 
   function sheetButton(label, getData) {
