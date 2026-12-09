@@ -682,7 +682,7 @@ a.yc-row:hover .yc-go { transform: translate(2px, -2px); color: var(--ink); bord
 .oc__link { justify-self: start; margin-top: 4px; }
 
 /* pinned (big screens and any screen with a mouse) */
-.oc--pin { position: relative; height: calc(100vh - 65px + (var(--n) - 1) * 70vh); height: calc(100svh - 65px + (var(--n) - 1) * 70svh); }
+.oc--pin { position: relative; height: calc(100vh - 65px + (var(--n) - 1) * 45vh); height: calc(100svh - 65px + (var(--n) - 1) * 45svh); }
 .oc__pin { position: sticky; top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 64px); align-items: center; padding: 18px 0; }
 .oc--pin .oc__photo { width: min(100%, calc(100svh - 65px - 80px)); justify-self: center; }
 .oc__info { display: grid; gap: 22px; min-width: 0; align-content: center; }
@@ -2637,7 +2637,7 @@ window.PROFILE = {
           h('div', { class: 'oc__info' }, h('p', { class: 'oc__kicker', 'aria-hidden': 'true', text: 'On campus' }), h('div', { class: 'oc__tabs', role: 'group', 'aria-label': 'Roles' }, tabs), bodies,
             h('p', { class: 'oc__hint', 'aria-hidden': 'true', text: 'Scroll for the next one' })));
         wrap.replaceChildren(pin);
-        let role = -1, onScreen = false;
+        let role = -1, onScreen = false, lockUntil = 0;
         const setRole = (r) => {
           if (r === role) return; role = r;
           montages.forEach((m, k) => { m.el.classList.toggle('is-on', k === r); m.setLive(onScreen && k === r); });
@@ -2647,16 +2647,29 @@ window.PROFILE = {
         };
         const span = () => Math.max(1, wrap.offsetHeight - pin.offsetHeight);
         let raf = 0;
-        const update = () => { raf = 0; const p = Math.min(1, Math.max(0, (NAV - wrap.getBoundingClientRect().top) / span())); setRole(Math.min(n - 1, Math.floor(p * n))); };
+        const update = () => { raf = 0; if (performance.now() < lockUntil) return; const p = Math.min(1, Math.max(0, (NAV - wrap.getBoundingClientRect().top) / span())); setRole(Math.min(n - 1, Math.floor(p * n))); };
         const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-        tabs.forEach((t, r) => t.addEventListener('click', () => {
-          const top = scrollY + wrap.getBoundingClientRect().top - NAV + (r ? span() * (r + .5) / n : 0);
-          scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
-        }));
+        // where the page sits for each role: the first at the top of the section, the last at its end, the rest in the middle of their stretch
+        const posOf = (r) => scrollY + wrap.getBoundingClientRect().top - NAV + (r === 0 ? 0 : r === n - 1 ? span() : span() * (r + .5) / n);
+        const goRole = (r) => scrollTo({ top: posOf(r), behavior: reduceMotion ? 'auto' : 'smooth' });
+        tabs.forEach((t, r) => t.addEventListener('click', () => goRole(r)));
+        // one scroll, one role: while the panel is pinned, a flick of the wheel or trackpad moves exactly one role. The trackpad's
+        // follow-through is swallowed until it goes quiet. Scrolling up from the first role or down from the last carries on as normal.
+        const onWheel = (e) => {
+          if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
+          const rc = wrap.getBoundingClientRect();
+          if (rc.top > NAV + 2 || rc.bottom < innerHeight - 2) return;   // not pinned right now
+          const dir = e.deltaY > 0 ? 1 : -1, now = performance.now();
+          if (now < lockUntil) { e.preventDefault(); lockUntil = Math.max(lockUntil, now + 160); return; }
+          const to = role + dir;
+          if (to < 0 || to > n - 1) return;
+          e.preventDefault(); lockUntil = now + 650; setRole(to); goRole(to);
+        };
+        addEventListener('wheel', onWheel, { passive: false });
         addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll, { passive: true });
         const io = new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; montages.forEach((m, k) => m.setLive(onScreen && k === role)); });
         io.observe(wrap);
-        cleanups.push(() => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); io.disconnect(); });
+        cleanups.push(() => { removeEventListener('wheel', onWheel); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); io.disconnect(); });
         update();
       } else {
         // stacked: each role is its own block, montage on top and details below
